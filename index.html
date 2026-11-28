@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexPlay - Gaming Café Management Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0b0f19 80%);
+    }
+    .card {
+      max-width: 680px;
+      width: 100%;
+      background: #111827;
+      border: 1px solid #06b6d4;
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 25px 50px -12px rgba(6, 182, 212, 0.25);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid #06b6d4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #06b6d4;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .alert-box {
+      background: rgba(6, 182, 212, 0.1);
+      border-left: 4px solid #06b6d4;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+    }
+    .instruction-box {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+    .instruction-step {
+      margin-bottom: 16px;
+    }
+    .instruction-step:last-child {
+      margin-bottom: 0;
+    }
+    .step-title {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .step-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .code-snippet {
+      margin: 8px 0 0 0;
+      background: #0f172a;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #34d399;
+      display: block;
+    }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #06b6d4;
+      color: #0b0f19;
+      flex: 1;
+    }
+    .btn-primary:hover {
+      background: #22d3ee;
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: #1e293b;
+      margin-bottom: 16px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #eab308;
+    }
+    .dot.live {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="icon">🎮</div>
+      <div>
+        <h1 class="title">ApexPlay Gaming Café Management</h1>
+        <p class="subtitle">System Launcher & Portal</p>
+      </div>
+    </div>
+
+    <div id="status-container" class="status-badge">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text" style="color: #cbd5e1;">Checking local server status...</span>
+    </div>
+
+    <div class="alert-box">
+      <p style="margin: 0; font-size: 14px; color: #a5f3fc; line-height: 1.5;">
+        ApexPlay runs as a full-featured real-time application with server-authoritative gaming timers, SQLite database persistence, and WebSocket sync.
+      </p>
+    </div>
+
+    <div class="instruction-box">
+      <h2 style="margin: 0 0 16px 0; font-size: 15px; font-weight: 700; color: #38bdf8;">🚀 How to Start the Application:</h2>
+      
+      <div class="instruction-step">
+        <p class="step-title">Option 1: 1-Click Double-Click (Recommended on Windows)</p>
+        <p class="step-desc">Double-click <strong>start.bat</strong> in this project folder. It starts the local server and automatically opens the dashboard.</p>
+      </div>
+
+      <div class="instruction-step">
+        <p class="step-title">Option 2: Terminal / PowerShell</p>
+        <p class="step-desc">Open a terminal in this directory and run:</p>
+        <code class="code-snippet">npm start</code>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+      <a id="open-btn" href="http://localhost:5000" class="btn btn-primary">
+        🌐 Open System Dashboard (http://localhost:5000) &rarr;
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Automatic server detection and redirect
+    async function checkServer() {
+      var statusDot = document.getElementById('status-dot');
+      var statusText = document.getElementById('status-text');
+      try {
+        var res = await fetch('http://localhost:5000/api/stations', { mode: 'cors' });
+        if (res.ok) {
+          statusDot.className = 'dot live';
+          statusText.style.color = '#4ade80';
+          statusText.textContent = 'Server is ACTIVE! Redirecting in 1s...';
+          setTimeout(function() {
+            window.location.href = 'http://localhost:5000';
+          }, 1000);
+        } else {
+          statusDot.style.background = '#eab308';
+          statusText.textContent = 'Server responding but starting up...';
+        }
+      } catch (e) {
+        statusDot.style.background = '#94a3b8';
+        statusText.textContent = 'Server not running yet. Run start.bat or npm start to launch.';
+      }
+    }
+    checkServer();
+    setInterval(checkServer, 3000);
+  </script>
+</body>
+</html>

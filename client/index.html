@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2306b6d4'><path d='M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f19" />
+    <title>ApexPlay - Gaming Café Management Operating System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      /* Ensure base background is always dark so white flash never occurs */
+      html, body {
+        background-color: #0b0f19 !important;
+        color: #f1f5f9;
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+      #file-protocol-warning {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="bg-dark-900 text-slate-100 antialiased selection:bg-cyan-500 selection:text-white" style="background-color: #0b0f19;">
+    <!-- Immediate Diagnostic Banner if opened directly via file:// -->
+    <div id="file-protocol-warning" style="display:none; min-height: 100vh; background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0b0f19 80%); align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;">
+      <div style="max-width: 680px; width: 100%; background: #111827; border: 1px solid #06b6d4; border-radius: 16px; padding: 36px; box-shadow: 0 25px 50px -12px rgba(6, 182, 212, 0.25); text-align: left;">
+        <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+          <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(6, 182, 212, 0.15); border: 1px solid #06b6d4; display: flex; align-items: center; justify-content: center; font-size: 28px;">🎮</div>
+          <div>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em;">ApexPlay Gaming Café Management System</h1>
+            <p style="margin: 4px 0 0 0; font-size: 13px; color: #06b6d4; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Server Connection Required</p>
+          </div>
+        </div>
+
+        <div style="background: rgba(239, 68, 68, 0.12); border-left: 4px solid #ef4444; padding: 14px 18px; border-radius: 6px; margin-bottom: 24px;">
+          <p style="margin: 0; font-size: 14px; color: #fca5a5; font-weight: 500; line-height: 1.5;">
+            <strong>Why is this showing?</strong> You opened <code>index.html</code> directly from your file system (<code>file:///</code> protocol). Modern web browsers block ES Modules and backend API calls over raw file links for security reasons.
+          </p>
+        </div>
+
+        <p style="font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 24px;">
+          ApexPlay is a real-time full-stack system with active SQLite storage, live gaming station timers, and WebSocket synchronization that runs on a local Node.js server.
+        </p>
+
+        <div style="background: #1e293b; border-radius: 10px; padding: 20px; margin-bottom: 28px;">
+          <h2 style="margin: 0 0 14px 0; font-size: 15px; font-weight: 700; color: #38bdf8;">⚡ How to Launch ApexPlay (2 Simple Steps):</h2>
+          <div style="margin-bottom: 14px;">
+            <p style="margin: 0 0 4px 0; font-size: 14px; font-weight: 600; color: #e2e8f0;">Option 1: 1-Click Launch (Easiest)</p>
+            <p style="margin: 0; font-size: 13px; color: #94a3b8;">Double-click <strong>start.bat</strong> in the root project folder. It launches the server and automatically opens the dashboard in your default browser.</p>
+          </div>
+          <div>
+            <p style="margin: 0 0 4px 0; font-size: 14px; font-weight: 600; color: #e2e8f0;">Option 2: From Terminal or PowerShell</p>
+            <pre style="margin: 6px 0 0 0; background: #0f172a; padding: 10px 14px; border-radius: 6px; font-family: monospace; font-size: 13px; color: #34d399; overflow-x: auto;">npm start</pre>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+          <a href="http://localhost:5000" style="display: inline-block; flex: 1; min-width: 200px; text-align: center; text-decoration: none; background: #06b6d4; color: #0b0f19; font-weight: 700; padding: 12px 20px; border-radius: 8px; font-size: 14px;">
+            🌐 Open http://localhost:5000 &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Immediate protocol check before module evaluation
+      if (window.location.protocol === 'file:') {
+        var warningEl = document.getElementById('file-protocol-warning');
+        if (warningEl) {
+          warningEl.style.display = 'flex';
+        }
+      }
+    </script>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
