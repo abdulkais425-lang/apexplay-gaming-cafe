@@ -29,8 +29,8 @@ export async function seedDatabase() {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       bizId,
-      'ApexPlay Gaming Lounge & Café',
-      'apexplay-indiranagar',
+      'Gaming Café',
+      'gaming-cafe',
       '/logo.svg',
       'Plot 42, 100 Feet Road, Indiranagar, Bengaluru, Karnataka 560038',
       '+91 98765 43210',

@@ -11,7 +11,7 @@ export default function LoginView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const cafeName = settings?.name || 'ApexPlay Gaming Café';
+  const cafeName = settings?.name || 'Gaming Café';
 
   const handlePasswordLogin = async (e) => {
     e.preventDefault();

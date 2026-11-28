@@ -39,6 +39,9 @@ export async function getDb() {
   dbInstance.exec(schemaSql);
   migrateSubscription(dbInstance);
   ensureKaisUser(dbInstance);
+  try {
+    dbInstance.run("UPDATE businesses SET name = 'Gaming Café' WHERE id = 'biz_apex_main'");
+  } catch (e) {}
   persist();
 
   return dbInstance;
