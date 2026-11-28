@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Lock, Gamepad2, Shield, User, KeyRound, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Lock, Gamepad2, Shield, User, KeyRound, ArrowRight, Eye, EyeOff, Sparkles, Crown } from 'lucide-react';
 
 export default function LoginView() {
-  const { loginUser, addToast } = useApp();
+  const { loginUser, addToast, settings, subscription, openSubscriptionModal } = useApp();
   const [mode, setMode] = useState('pin'); // 'pin' | 'password'
   const [pin, setPin] = useState('');
   const [email, setEmail] = useState('');
@@ -96,12 +96,32 @@ export default function LoginView() {
             <Gamepad2 className="w-9 h-9" />
           </div>
           <h1 className="text-2xl font-black tracking-wider text-white flex items-center justify-center gap-2">
-            APEX<span className="text-cyan-400">PLAY</span>
+            {settings?.name || 'APEXPLAY'}
           </h1>
           <p className="text-xs text-slate-400 mt-1 uppercase tracking-widest font-semibold">
             Gaming Café Management System
           </p>
         </div>
+
+        {/* Expired Subscription Notice: ONLY if subscription ended */}
+        {(subscription?.status === 'expired' || (subscription?.daysRemaining ?? 365) <= 0) && (
+          <div className="mb-5 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs text-center">
+            <p className="font-bold flex items-center justify-center gap-1.5 mb-1">
+              <Crown className="w-4 h-4 text-amber-400" />
+              Annual License Expired
+            </p>
+            <p className="text-[11px] text-slate-300 mb-2">
+              Please renew your 1-Year license to access the management dashboard.
+            </p>
+            <button
+              type="button"
+              onClick={openSubscriptionModal}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-dark-950 font-bold text-xs transition shadow-md"
+            >
+              Renew via UPI QR Code
+            </button>
+          </div>
+        )}
 
         {/* Tab Toggle: Quick PIN vs Email Password */}
         <div className="flex bg-dark-950 p-1 rounded-2xl border border-slate-800 mb-6">

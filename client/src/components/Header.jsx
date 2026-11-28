@@ -4,7 +4,7 @@ import { formatINR } from '../utils/formatters';
 import { Clock, Plus, KeyRound, Bell, User, Banknote, Crown, LogOut } from 'lucide-react';
 
 export default function Header() {
-  const { currentUser, logoutUser, activeShift, setModalState, stations, pendingOrders, subscription, openSubscriptionModal } = useApp();
+  const { currentUser, logoutUser, activeShift, setModalState, stations, pendingOrders, subscription, openSubscriptionModal, settings } = useApp();
   const [timeStr, setTimeStr] = useState('');
 
   useEffect(() => {
@@ -66,21 +66,21 @@ export default function Header() {
 
       {/* Right: Subscription License + Quick Start + Notifications + Staff Switcher */}
       <div className="flex items-center gap-3">
-        {/* Subscription / Commercial License Pill */}
-        <button
-          onClick={openSubscriptionModal}
-          title="Click to manage subscription & renew license"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
-            subscription?.status === 'expired'
-              ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20 animate-pulse'
-              : (subscription?.daysRemaining ?? 365) <= 15
-              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
-              : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
-          }`}
-        >
-          <Crown className={`w-3.5 h-3.5 ${(subscription?.status === 'expired') ? 'text-rose-400' : 'text-amber-400'}`} />
-          <span>License: <strong className="font-mono">{subscription?.daysRemaining ?? 365}d</strong></span>
-        </button>
+        {/* Only show Subscription Alert if expiring within 30 days (1 month) or expired */}
+        {(subscription?.status === 'expired' || (subscription?.daysRemaining ?? 365) <= 30) && (
+          <button
+            onClick={openSubscriptionModal}
+            title="Click to manage subscription & renew license"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+              subscription?.status === 'expired'
+                ? 'bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20 animate-pulse'
+                : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5 text-amber-400" />
+            <span>Renew License: <strong className="font-mono">{subscription?.daysRemaining ?? 365}d</strong></span>
+          </button>
+        )}
 
         {/* Quick Start Button */}
         <button

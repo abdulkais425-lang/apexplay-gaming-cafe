@@ -90,9 +90,24 @@ export default function SettingsView() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Business Profile */}
         <div className="p-6 rounded-2xl bg-dark-850 border border-slate-800 space-y-4 shadow-xl">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-white border-b border-slate-800 pb-2">
-            1. Business Profile & Branding
-          </h3>
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+              1. Business Profile & Branding
+            </h3>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              White-Label Customization
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-dark-900 to-blue-500/10 border border-cyan-500/20 text-xs text-cyan-200">
+            <Crown className="w-5 h-5 text-amber-400 shrink-0" />
+            <div>
+              <p className="font-bold text-white">Custom Brand Name Enabled</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Enter your gaming café name below. Once saved, it will immediately display on your sidebar, login screen, live customer links, and printed receipts.
+              </p>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
