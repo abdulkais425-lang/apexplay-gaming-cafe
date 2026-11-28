@@ -35,7 +35,7 @@ export default function TrialBanner({ onNavigateSubscription }) {
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           onClick={handleResetTrial}
-          className="text-white/80 hover:text-white text-xs underline font-medium transition hidden xs:inline-flex items-center gap-1"
+          className="text-white/80 hover:text-white text-xs underline font-medium transition inline-flex items-center gap-1 cursor-pointer"
           title="Reset the 7-day trial timer"
         >
           <RotateCcw className="w-3 h-3" />
