@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "apexplay-gaming-cafe": "file:..",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.82.0",
     "qrcode.react": "^4.2.0",

@@ -3,12 +3,31 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 const AppContext = createContext();
 
 export function AppProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState({
-    id: 'user_manager',
-    name: 'Rahul Sharma',
-    role: 'admin',
-    email: 'manager@apexplay.in'
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('apexplay_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
   });
+
+  const loginUser = (user, remember = true) => {
+    setCurrentUser(user);
+    if (remember) {
+      try {
+        localStorage.setItem('apexplay_user', JSON.stringify(user));
+      } catch (e) {}
+    }
+  };
+
+  const logoutUser = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem('apexplay_user');
+    } catch (e) {}
+    addToast('Terminal locked. Logged out successfully.', 'info');
+  };
 
   const [activeShift, setActiveShift] = useState(null);
   const [dashboardStats, setDashboardStats] = useState(null);
@@ -287,6 +306,8 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={{
       currentUser,
       setCurrentUser,
+      loginUser,
+      logoutUser,
       activeShift,
       setActiveShift,
       dashboardStats,

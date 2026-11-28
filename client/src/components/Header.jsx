@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../utils/formatters';
-import { Clock, Plus, KeyRound, Bell, User, Banknote, Crown } from 'lucide-react';
+import { Clock, Plus, KeyRound, Bell, User, Banknote, Crown, LogOut } from 'lucide-react';
 
 export default function Header() {
-  const { currentUser, activeShift, setModalState, stations, pendingOrders, subscription, openSubscriptionModal } = useApp();
+  const { currentUser, logoutUser, activeShift, setModalState, stations, pendingOrders, subscription, openSubscriptionModal } = useApp();
   const [timeStr, setTimeStr] = useState('');
 
   useEffect(() => {
@@ -117,6 +117,15 @@ export default function Header() {
           >
             <KeyRound className="w-4 h-4 text-cyan-400" />
             <span className="text-[10px] font-semibold text-slate-300">PIN</span>
+          </button>
+
+          <button
+            onClick={logoutUser}
+            title="Lock Terminal & Log Out"
+            className="p-2 rounded-xl bg-dark-950 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10 transition flex items-center gap-1"
+          >
+            <LogOut className="w-4 h-4 text-rose-400" />
+            <span className="text-[10px] font-semibold text-rose-300">Lock</span>
           </button>
         </div>
       </div>

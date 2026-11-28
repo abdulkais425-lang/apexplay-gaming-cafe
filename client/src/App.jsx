@@ -21,6 +21,7 @@ import CashRegisterView from './views/CashRegisterView';
 import ActivityLogsView from './views/ActivityLogsView';
 import SettingsView from './views/SettingsView';
 import CustomerLiveView from './views/CustomerLiveView';
+import LoginView from './views/LoginView';
 
 // Modals
 import StartSessionModal from './components/modals/StartSessionModal';
@@ -36,7 +37,7 @@ import SubscriptionInvoiceModal from './components/modals/SubscriptionInvoiceMod
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { notifications } = useApp();
+  const { currentUser, notifications } = useApp();
 
   // Check if this is a live customer view URL: /live or /live/:token
   const path = window.location.pathname;
@@ -46,6 +47,11 @@ function MainApp() {
   if (path.startsWith('/live/')) {
     const token = path.replace('/live/', '');
     return <CustomerLiveView token={token} />;
+  }
+
+  // Security Gate: require staff login for admin & POS system
+  if (!currentUser) {
+    return <LoginView />;
   }
 
   const renderActiveView = () => {
