@@ -104,15 +104,24 @@ async function start() {
     await seedDatabase();
 
     // Helper to find local IPv4 addresses for LAN/client laptops
-    const interfaces = os.networkInterfaces();
     let lanIp = 'localhost';
-    for (const name of Object.keys(interfaces)) {
-      for (const net of interfaces[name]) {
-        if (net.family === 'IPv4' && !net.internal) {
-          lanIp = net.address;
-          break;
+    try {
+      const interfaces = os.networkInterfaces();
+      if (interfaces) {
+        for (const name of Object.keys(interfaces)) {
+          const list = interfaces[name];
+          if (Array.isArray(list)) {
+            for (const net of list) {
+              if ((net.family === 'IPv4' || net.family === 4) && !net.internal) {
+                lanIp = net.address;
+                break;
+              }
+            }
+          }
         }
       }
+    } catch (e) {
+      lanIp = 'localhost';
     }
 
     server.listen(PORT, '0.0.0.0', () => {

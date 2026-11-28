@@ -7,7 +7,7 @@
   "scripts": {
     "server": "node server/index.js",
     "client": "npm --prefix client run dev",
-    "build": "node -e \"console.log('Production client bundle ready')\"",
+    "build": "echo Production client bundle ready",
     "build:client": "npm --prefix client install && npm --prefix client run build",
     "start": "node server/index.js",
     "test": "node tests/acceptance.test.js"

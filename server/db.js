@@ -53,7 +53,7 @@ function ensureKaisUser(db) {
     if (!res || !res[0]?.values?.length) {
       const kaisPass = bcrypt.hashSync('kais123', 10);
       db.run(
-        `INSERT INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
+        `INSERT OR IGNORE INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
          VALUES ('user_kais', 'biz_apex_main', 'Kais (Owner)', 'kais@gmail.com', '+91 98765 43210', 'owner', '1234', ?)`,
         [kaisPass]
       );

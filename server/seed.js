@@ -25,7 +25,7 @@ export async function seedDatabase() {
 
   // Business profile
   await run(
-    `INSERT INTO businesses (id, name, slug, logo_url, address, contact_phone, email, gstin, currency, timezone, invoice_prefix, tax_inclusive, default_tax_rate, pause_billable_default, min_session_minutes, rounding_interval_minutes)
+    `INSERT OR IGNORE INTO businesses (id, name, slug, logo_url, address, contact_phone, email, gstin, currency, timezone, invoice_prefix, tax_inclusive, default_tax_rate, pause_billable_default, min_session_minutes, rounding_interval_minutes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       bizId,
@@ -49,7 +49,7 @@ export async function seedDatabase() {
 
   // Users
   await run(
-    `INSERT INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
+    `INSERT OR IGNORE INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
      VALUES 
      ('user_kais', ?, 'Kais', 'kais@gmail.com', '+91 98765 43210', 'owner', '1234', ?),
      ('user_owner', ?, 'Vikram Malhotra', 'owner@apexplay.in', '+91 98765 00001', 'owner', '1111', ?),
@@ -67,7 +67,7 @@ export async function seedDatabase() {
 
   for (const c of categories) {
     await run(
-      `INSERT INTO station_categories (id, business_id, name, default_hourly_rate, color, icon)
+      `INSERT OR IGNORE INTO station_categories (id, business_id, name, default_hourly_rate, color, icon)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [c.id, bizId, c.name, c.rate, c.color, c.icon]
     );
@@ -89,7 +89,7 @@ export async function seedDatabase() {
 
   for (const s of stations) {
     await run(
-      `INSERT INTO stations (id, business_id, name, category_id, hourly_rate, status, max_players, accessories, maintenance_notes)
+      `INSERT OR IGNORE INTO stations (id, business_id, name, category_id, hourly_rate, status, max_players, accessories, maintenance_notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [s.id, bizId, s.name, s.cat, s.rate, s.status, s.maxP, s.acc, 'Verified & Certified Ready for Live Players']
     );
@@ -107,7 +107,7 @@ export async function seedDatabase() {
 
   for (const p of packages) {
     await run(
-      `INSERT INTO rate_cards (id, business_id, name, duration_minutes, price, pricing_method, min_duration_minutes, round_minutes)
+      `INSERT OR IGNORE INTO rate_cards (id, business_id, name, duration_minutes, price, pricing_method, min_duration_minutes, round_minutes)
        VALUES (?, ?, ?, ?, ?, ?, 15, 1)`,
       [p.id, bizId, p.name, p.duration, p.price, p.method]
     );
@@ -115,7 +115,7 @@ export async function seedDatabase() {
 
   // Membership Plans
   await run(
-    `INSERT INTO membership_plans (id, business_id, name, plan_type, price, total_hours, discount_percent, validity_days)
+    `INSERT OR IGNORE INTO membership_plans (id, business_id, name, plan_type, price, total_hours, discount_percent, validity_days)
      VALUES 
      ('plan_silver', ?, 'Silver Pass - 10 Hours', 'hours', 900, 10, 5, 30),
      ('plan_gold', ?, 'Gold Pro - 25 Hours', 'hours', 2000, 25, 10, 60),
@@ -134,7 +134,7 @@ export async function seedDatabase() {
 
   for (const cu of customers) {
     await run(
-      `INSERT INTO customers (id, business_id, full_name, mobile, email, total_visits, total_gaming_seconds, total_spent, wallet_balance, is_vip, notes)
+      `INSERT OR IGNORE INTO customers (id, business_id, full_name, mobile, email, total_visits, total_gaming_seconds, total_spent, wallet_balance, is_vip, notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [cu.id, bizId, cu.name, cu.mobile, cu.email, cu.visits, cu.hrs, cu.spent, cu.wallet, cu.vip, cu.notes]
     );
@@ -157,7 +157,7 @@ export async function seedDatabase() {
 
   for (const pr of products) {
     await run(
-      `INSERT INTO products (id, business_id, name, category, purchase_price, selling_price, current_stock, low_stock_threshold)
+      `INSERT OR IGNORE INTO products (id, business_id, name, category, purchase_price, selling_price, current_stock, low_stock_threshold)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [pr.id, bizId, pr.name, pr.cat, pr.buy, pr.sell, pr.stock, pr.low]
     );
@@ -166,7 +166,7 @@ export async function seedDatabase() {
   // All stations initialized as available and ready for live customers
   const todayStr = new Date().toISOString().split('T')[0];
   await run(
-    `INSERT INTO invoices (id, business_id, invoice_number, customer_id, customer_name, customer_phone, station_name, category_name, player_count, duration_seconds, gaming_amount, fnb_amount, discount_amount, subtotal, tax_rate, cgst_amount, sgst_amount, total_amount, paid_amount, payment_status, staff_name, created_at)
+    `INSERT OR IGNORE INTO invoices (id, business_id, invoice_number, customer_id, customer_name, customer_phone, station_name, category_name, player_count, duration_seconds, gaming_amount, fnb_amount, discount_amount, subtotal, tax_rate, cgst_amount, sgst_amount, total_amount, paid_amount, payment_status, staff_name, created_at)
      VALUES 
      ('inv_001', ?, 'APEX-2026-0001', 'cust_04', 'Aditya Rao', '+91 98888 77777', 'PS5 Station 01', 'PlayStation 5', 2, 5400, 180.0, 110.0, 20.0, 270.0, 18.0, 24.3, 24.3, 318.6, 318.6, 'paid', 'Rahul Sharma', datetime('now', '-3 hours')),
      ('inv_002', ?, 'APEX-2026-0002', 'cust_01', 'Rohit Verma', '+91 98200 12345', 'Xbox Series X 01', 'Xbox Series X', 1, 7200, 240.0, 80.0, 0.0, 320.0, 18.0, 28.8, 28.8, 377.6, 377.6, 'paid', 'Rahul Sharma', datetime('now', '-2 hours'))`,
@@ -175,7 +175,7 @@ export async function seedDatabase() {
 
   // Payments for invoices
   await run(
-    `INSERT INTO payments (id, invoice_id, business_id, payment_method, amount, transaction_reference, staff_id)
+    `INSERT OR IGNORE INTO payments (id, invoice_id, business_id, payment_method, amount, transaction_reference, staff_id)
      VALUES 
      ('pay_001', 'inv_001', ?, 'upi', 318.6, 'UPI/6123456789/GPay', 'user_manager'),
      ('pay_002', 'inv_002', ?, 'cash', 377.6, 'Cash collected', 'user_manager')`,
@@ -184,14 +184,14 @@ export async function seedDatabase() {
 
   // Active Staff Shift
   await run(
-    `INSERT INTO staff_shifts (id, business_id, staff_id, staff_name, start_time, opening_cash, total_cash_sales, total_upi_sales, status)
+    `INSERT OR IGNORE INTO staff_shifts (id, business_id, staff_id, staff_name, start_time, opening_cash, total_cash_sales, total_upi_sales, status)
      VALUES ('shift_active_01', ?, 'user_manager', 'Rahul Sharma', datetime('now', '-4 hours'), 2500.0, 377.6, 318.6, 'active')`,
     [bizId]
   );
 
   // Reservations
   await run(
-    `INSERT INTO reservations (id, business_id, station_id, category_id, customer_name, customer_phone, date, start_time, duration_minutes, player_count, advance_deposit, deposit_status, status, special_requests)
+    `INSERT OR IGNORE INTO reservations (id, business_id, station_id, category_id, customer_name, customer_phone, date, start_time, duration_minutes, player_count, advance_deposit, deposit_status, status, special_requests)
      VALUES 
      ('res_001', ?, 'stn_ps5_03', 'cat_ps5', 'Aditya Rao', '+91 98888 77777', ?, '20:30', 120, 4, 200.0, 'paid', 'confirmed', 'Need 4 controllers for Mortal Kombat tournament warm-up')`,
     [bizId, todayStr]
@@ -199,7 +199,7 @@ export async function seedDatabase() {
 
   // Tournaments
   await run(
-    `INSERT INTO tournaments (id, business_id, name, game_name, entry_fee, max_participants, prize_pool, first_prize, second_prize, third_prize, status, start_date)
+    `INSERT OR IGNORE INTO tournaments (id, business_id, name, game_name, entry_fee, max_participants, prize_pool, first_prize, second_prize, third_prize, status, start_date)
      VALUES 
      ('tourn_fc24', ?, 'Apex Champions Trophy: EA SPORTS FC 24', 'EA SPORTS FC 24', 250, 16, 3200, 2000, 800, 400, 'in_progress', ?),
      ('tourn_tk8', ?, 'Iron Fist Sunday: Tekken 8 Knockout', 'Tekken 8', 200, 8, 1400, 900, 350, 150, 'upcoming', datetime('now', '+2 days'))`,
@@ -216,7 +216,7 @@ export async function seedDatabase() {
 
   for (let i = 0; i < fcPlayers.length; i++) {
     await run(
-      `INSERT INTO tournament_participants (id, tournament_id, player_name, seed_number, fee_paid, fee_amount)
+      `INSERT OR IGNORE INTO tournament_participants (id, tournament_id, player_name, seed_number, fee_paid, fee_amount)
        VALUES (?, 'tourn_fc24', ?, ?, 1, 250.0)`,
       ['tp_fc_' + (i + 1), fcPlayers[i], i + 1]
     );
@@ -230,7 +230,7 @@ export async function seedDatabase() {
     const isDone = m <= 2;
     const winner = isDone ? p1 : null;
     await run(
-      `INSERT INTO tournament_matches (id, tournament_id, round_number, match_number, player1_name, player2_name, player1_score, player2_score, winner_name, status)
+      `INSERT OR IGNORE INTO tournament_matches (id, tournament_id, round_number, match_number, player1_name, player2_name, player1_score, player2_score, winner_name, status)
        VALUES (?, 'tourn_fc24', 1, ?, ?, ?, ?, ?, ?, ?)`,
       ['tm_fc_r1_' + m, m, p1, p2, isDone ? 3 : 0, isDone ? 1 : 0, winner, isDone ? 'completed' : 'scheduled']
     );
@@ -238,7 +238,7 @@ export async function seedDatabase() {
 
   // Expenses
   await run(
-    `INSERT INTO expenses (id, business_id, category, title, amount, payment_method, date, notes)
+    `INSERT OR IGNORE INTO expenses (id, business_id, category, title, amount, payment_method, date, notes)
      VALUES 
      ('exp_001', ?, 'Electricity', 'BESCOM Commercial Power Bill (Nov 2026)', 14250, 'bank_transfer', ?, 'Monthly electricity payment'),
      ('exp_002', ?, 'High-Speed Internet', 'Airtel Fibrenet 1Gbps Dedicated Leased Line', 3500, 'upi', ?, 'Monthly high speed bandwidth'),
@@ -249,7 +249,7 @@ export async function seedDatabase() {
 
   // Additional Income
   await run(
-    `INSERT INTO additional_income (id, business_id, category, title, amount, payment_method, date, notes)
+    `INSERT OR IGNORE INTO additional_income (id, business_id, category, title, amount, payment_method, date, notes)
      VALUES 
      ('inc_001', ?, 'Console Repair Services', 'PS5 HDMI Port Replacement & Thermal Paste Service', 1800, 'upi', ?, 'Customer repair order completed')`,
     [bizId, todayStr]
@@ -257,7 +257,7 @@ export async function seedDatabase() {
 
   // Activity logs
   await run(
-    `INSERT INTO activity_logs (id, business_id, staff_name, action_type, entity_type, entity_id, description, created_at)
+    `INSERT OR IGNORE INTO activity_logs (id, business_id, staff_name, action_type, entity_type, entity_id, description, created_at)
      VALUES 
      ('log_001', ?, 'System', 'SYSTEM_INIT', 'DATABASE', 'biz_apex_main', 'ApexPlay Gaming Café Management System initialized', datetime('now', '-5 hours')),
      ('log_002', ?, 'Rahul Sharma', 'SHIFT_START', 'STAFF_SHIFT', 'shift_active_01', 'Rahul Sharma clocked in with ₹2,500 opening cash', datetime('now', '-4 hours')),
