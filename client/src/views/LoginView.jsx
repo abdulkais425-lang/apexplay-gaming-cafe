@@ -107,13 +107,13 @@ export default function LoginView() {
         )}
 
         {/* Quick Demo Helper Box */}
-        <div className="p-3 mb-5 rounded-2xl dark:bg-gradient-to-r dark:from-cyan-500/10 dark:to-blue-500/10 bg-cyan-50/80 border dark:border-cyan-500/30 border-cyan-200 flex items-center justify-between">
+        <div className="p-3 mb-5 rounded-2xl dark:bg-cyan-950/50 bg-cyan-50 border dark:border-cyan-500/40 border-cyan-200 flex items-center justify-between shadow-sm">
           <div>
             <span className="block text-xs font-bold dark:text-white text-slate-900 flex items-center gap-1.5">
               <Crown className="w-3.5 h-3.5 text-amber-500" />
               Owner Account:
             </span>
-            <span className="block text-[11px] dark:text-cyan-300 text-cyan-700 font-mono mt-0.5">
+            <span className="block text-[11px] dark:text-cyan-400 text-cyan-800 font-mono font-semibold mt-0.5">
               kais@gmail.com &bull; pass: kais123
             </span>
           </div>
