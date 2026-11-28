@@ -318,6 +318,34 @@ export function AppProvider({ children }) {
     setModalState(prev => ({ ...prev, subscriptionInvoiceModalData: invoice }));
   };
 
+  const handleStartTrial = async () => {
+    try {
+      const res = await fetch('/api/subscription/start-trial', { method: 'POST' }).then(r => r.json());
+      if (res.success) {
+        addToast(res.message, 'success');
+        refreshAll();
+      } else {
+        addToast(res.error || 'Failed to start trial.', 'error');
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
+  const handleResetTrial = async () => {
+    try {
+      const res = await fetch('/api/subscription/reset-trial', { method: 'POST' }).then(r => r.json());
+      if (res.success) {
+        addToast(res.message, 'info');
+        refreshAll();
+      } else {
+        addToast(res.error || 'Failed to reset trial.', 'error');
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
   const closeModals = () => {
     setModalState({
       startSessionStation: null,
@@ -365,6 +393,8 @@ export function AppProvider({ children }) {
       openQrModal,
       openSubscriptionModal,
       openSubscriptionInvoice,
+      handleStartTrial,
+      handleResetTrial,
       closeModals,
       theme,
       toggleTheme,

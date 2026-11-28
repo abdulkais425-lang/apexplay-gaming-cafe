@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
+import TrialBanner from './components/TrialBanner';
 import { LayoutDashboard, Gamepad2, Clock, Receipt, Menu } from 'lucide-react';
 
 // Views
@@ -58,7 +59,7 @@ function MainApp() {
 
   const renderActiveView = () => {
     switch (activeTab) {
-      case 'dashboard': return <DashboardView />;
+      case 'dashboard': return <DashboardView onNavigatePos={() => setActiveTab('pos')} />;
       case 'stations': return <StationsView />;
       case 'sessions': return <LiveSessionsView />;
       case 'pos': return <BillingPosView />;
@@ -110,6 +111,9 @@ function MainApp() {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Trial Banner (Matching GameBiller reference) */}
+        <TrialBanner onNavigateSubscription={() => setActiveTab('subscription')} />
+
         {/* Top Header */}
         <Header />
 

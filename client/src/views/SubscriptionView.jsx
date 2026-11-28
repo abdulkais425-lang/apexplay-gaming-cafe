@@ -24,7 +24,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function SubscriptionView() {
-  const { subscription, refreshAll, addToast, currentUser, openSubscriptionInvoice, settings } = useApp();
+  const { subscription, refreshAll, addToast, currentUser, openSubscriptionInvoice, settings, handleResetTrial, handleStartTrial } = useApp();
   const [activeSubTab, setActiveSubTab] = useState('overview'); // 'overview' | 'upi' | 'key' | 'invoices'
   const [utrNumber, setUtrNumber] = useState('');
   const [licenseKey, setLicenseKey] = useState('');
@@ -140,8 +140,12 @@ export default function SubscriptionView() {
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <h1 className="text-xl sm:text-2xl font-black dark:text-white text-slate-900 tracking-wide">Subscription & License Details</h1>
-              <span className="text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/30">
-                Annual Commercial Pro
+              <span className={`text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                sub.isTrial 
+                  ? 'bg-blue-500/20 text-blue-500 dark:text-blue-300 border-blue-500/30'
+                  : 'bg-amber-500/20 text-amber-500 dark:text-amber-300 border-amber-500/30'
+              }`}>
+                {sub.isTrial ? '7-Day Free Trial' : 'Annual Commercial Pro'}
               </span>
               <span className={`text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                 isExpired 
@@ -150,7 +154,7 @@ export default function SubscriptionView() {
                   ? 'bg-amber-500/20 text-amber-500 dark:text-amber-300 border-amber-500/30'
                   : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
               }`}>
-                {isExpired ? 'Expired' : 'Active'}
+                {sub.status === 'trial_active' ? 'Trial Active' : isExpired ? 'Expired' : 'Active'}
               </span>
             </div>
             <p className="dark:text-slate-400 text-slate-600 text-xs sm:text-sm">
@@ -160,25 +164,38 @@ export default function SubscriptionView() {
         </div>
 
         {/* Expiry Pill */}
-        <div className="dark:bg-dark-900/90 bg-slate-50 border dark:border-slate-700/80 border-slate-200 rounded-2xl p-4 flex items-center gap-4 shrink-0 shadow-sm w-full md:w-auto justify-between md:justify-start">
+        <div className="dark:bg-dark-900/90 bg-slate-50 border dark:border-slate-700/80 border-slate-200 rounded-2xl p-4 flex flex-wrap items-center gap-4 shrink-0 shadow-sm w-full md:w-auto justify-between md:justify-start">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider dark:text-slate-400 text-slate-500">Validity Remaining</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider dark:text-slate-400 text-slate-500">
+              {sub.isTrial ? 'Trial Days Remaining' : 'Validity Remaining'}
+            </p>
             <p className={`text-2xl font-black font-mono ${
               isExpired ? 'text-rose-500' : isExpiringSoon ? 'text-amber-500' : 'text-emerald-500'
             }`}>
               {daysRemaining} Days
             </p>
             <p className="text-[10px] dark:text-slate-400 text-slate-500">
-              Valid until: {sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '365 Days'}
+              Valid until: {sub.isTrial && sub.trialEndsAt ? new Date(sub.trialEndsAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '365 Days'}
             </p>
           </div>
-          <button
-            onClick={() => setActiveSubTab('upi')}
-            className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-md shadow-cyan-500/20 flex items-center gap-1.5 shrink-0"
-          >
-            <span>Renew Plan</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {sub.isTrial && (
+              <button
+                onClick={handleResetTrial}
+                className="px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition flex items-center gap-1 shrink-0"
+                title="Reset to a full 7 days trial"
+              >
+                <span>Reset Trial</span>
+              </button>
+            )}
+            <button
+              onClick={() => setActiveSubTab('upi')}
+              className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs rounded-xl transition shadow-md shadow-cyan-500/20 flex items-center gap-1.5 shrink-0"
+            >
+              <span>{sub.isTrial ? 'Upgrade Pro (₹10,000)' : 'Renew Plan'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 

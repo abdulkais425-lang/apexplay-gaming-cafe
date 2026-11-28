@@ -2101,15 +2101,30 @@ router.get('/subscription', async (req, res) => {
     if (!biz) return res.status(404).json({ success: false, error: 'Business not found.' });
 
     const now = new Date();
+    const isTrial = biz.is_trial === 1 || biz.is_trial === '1';
+    let trialEndsAt = biz.trial_ends_at ? new Date(biz.trial_ends_at) : new Date(now.getTime() + 7 * 24 * 3600 * 1000);
+    const trialDiffMs = trialEndsAt.getTime() - now.getTime();
+    const trialDaysRemaining = Math.max(0, Math.ceil(trialDiffMs / (1000 * 60 * 60 * 24)));
+    const trialHoursRemaining = Math.max(0, Math.ceil(trialDiffMs / (1000 * 60 * 60)));
+    const trialMinutesRemaining = Math.max(0, Math.ceil(trialDiffMs / (1000 * 60)));
+
     let expiresAt = biz.subscription_expires_at ? new Date(biz.subscription_expires_at) : new Date(now.getTime() + 365 * 24 * 3600 * 1000);
     const diffMs = expiresAt.getTime() - now.getTime();
     const daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 
     let status = 'active';
-    if (daysRemaining <= 0) {
-      status = 'expired';
-    } else if (daysRemaining <= 15) {
-      status = 'expiring_soon';
+    if (isTrial) {
+      if (trialDiffMs <= 0) {
+        status = 'trial_expired';
+      } else {
+        status = 'trial_active';
+      }
+    } else {
+      if (daysRemaining <= 0) {
+        status = 'expired';
+      } else if (daysRemaining <= 15) {
+        status = 'expiring_soon';
+      }
     }
 
     const history = await query(`
@@ -2121,20 +2136,75 @@ router.get('/subscription', async (req, res) => {
     res.json({
       success: true,
       data: {
-        planName: 'ApexPlay Annual Commercial Pro License',
+        planName: isTrial ? '7-Day Free Trial' : 'ApexPlay Annual Commercial Pro License',
         price: Number(biz.subscription_price) || 10000.0,
         currency: '₹',
-        billingCycle: 'Annual (365 Days)',
+        billingCycle: isTrial ? '7-Day Free Trial' : 'Annual (365 Days)',
         status,
+        isTrial,
+        trialEndsAt: trialEndsAt.toISOString(),
+        trialDaysRemaining,
+        trialHoursRemaining,
+        trialMinutesRemaining,
         licenseKey: biz.license_key || 'APEX-2026-ANNUAL-PRO',
         startDate: biz.subscription_start,
         expiresAt: expiresAt.toISOString(),
-        daysRemaining,
+        daysRemaining: isTrial ? trialDaysRemaining : daysRemaining,
         vendorUpiId: biz.vendor_upi_id || 'apexplay.vendor@okaxis',
         vendorName: biz.vendor_name || 'ApexPlay Technologies India',
         vendorPhone: biz.vendor_phone || '+91 98765 00001',
         history
       }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/subscription/start-trial', async (req, res) => {
+  try {
+    const trialEnd = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await run(`
+      UPDATE businesses 
+      SET is_trial = 1, trial_ends_at = ?, subscription_status = 'active', subscription_plan = '7-Day Free Trial'
+      WHERE id = 'biz_apex_main'
+    `, [trialEnd]);
+
+    notifyClients('SUBSCRIPTION_UPDATED', {
+      isTrial: true,
+      trialEndsAt: trialEnd,
+      status: 'trial_active'
+    });
+
+    res.json({
+      success: true,
+      message: '7-Day Free Trial activated! Full commercial features enabled.',
+      data: { trialEndsAt: trialEnd, daysRemaining: 7 }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/subscription/reset-trial', async (req, res) => {
+  try {
+    const trialEnd = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await run(`
+      UPDATE businesses 
+      SET is_trial = 1, trial_ends_at = ?, subscription_status = 'active', subscription_plan = '7-Day Free Trial'
+      WHERE id = 'biz_apex_main'
+    `, [trialEnd]);
+
+    notifyClients('SUBSCRIPTION_UPDATED', {
+      isTrial: true,
+      trialEndsAt: trialEnd,
+      status: 'trial_active'
+    });
+
+    res.json({
+      success: true,
+      message: '7-Day Free Trial reset! You now have a full 7 days remaining.',
+      data: { trialEndsAt: trialEnd, daysRemaining: 7 }
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2166,7 +2236,7 @@ router.post('/subscription/renew-upi', async (req, res) => {
 
     await run(`
       UPDATE businesses 
-      SET subscription_expires_at = ?, subscription_status = 'active', license_key = ?
+      SET subscription_expires_at = ?, subscription_status = 'active', license_key = ?, is_trial = 0, subscription_plan = 'annual_pro'
       WHERE id = 'biz_apex_main'
     `, [newExpires.toISOString(), newLicenseKey]);
 
@@ -2225,7 +2295,7 @@ router.post('/subscription/activate-key', async (req, res) => {
 
     await run(`
       UPDATE businesses 
-      SET subscription_expires_at = ?, subscription_status = 'active', license_key = ?
+      SET subscription_expires_at = ?, subscription_status = 'active', license_key = ?, is_trial = 0, subscription_plan = 'annual_pro'
       WHERE id = 'biz_apex_main'
     `, [newExpires.toISOString(), cleanKey]);
 

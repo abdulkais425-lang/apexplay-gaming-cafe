@@ -98,6 +98,14 @@ function migrateSubscription(db) {
     if (!cols.includes('vendor_phone')) {
       db.run("ALTER TABLE businesses ADD COLUMN vendor_phone TEXT DEFAULT '+91 98765 00001'");
     }
+    if (!cols.includes('is_trial')) {
+      db.run("ALTER TABLE businesses ADD COLUMN is_trial INTEGER DEFAULT 1");
+    }
+    if (!cols.includes('trial_ends_at')) {
+      db.run("ALTER TABLE businesses ADD COLUMN trial_ends_at DATETIME");
+      const sevenDaysAhead = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      db.run("UPDATE businesses SET trial_ends_at = ? WHERE trial_ends_at IS NULL", [sevenDaysAhead]);
+    }
 
     db.run(`
       CREATE TABLE IF NOT EXISTS subscription_history (
