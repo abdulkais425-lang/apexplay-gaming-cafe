@@ -18,6 +18,7 @@ export async function seedDatabase() {
   console.log('Seeding ApexPlay Gaming Café database with initial data...');
 
   const bizId = 'biz_apex_main';
+  const kaisPass = bcrypt.hashSync('kais123', 10);
   const ownerPass = bcrypt.hashSync('apex2026', 10);
   const managerPass = bcrypt.hashSync('apex2026', 10);
   const cashierPass = bcrypt.hashSync('apex2026', 10);
@@ -50,10 +51,11 @@ export async function seedDatabase() {
   await run(
     `INSERT INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
      VALUES 
+     ('user_kais', ?, 'Kais', 'kais@gmail.com', '+91 98765 43210', 'owner', '1234', ?),
      ('user_owner', ?, 'Vikram Malhotra', 'owner@apexplay.in', '+91 98765 00001', 'owner', '1111', ?),
      ('user_manager', ?, 'Rahul Sharma', 'manager@apexplay.in', '+91 98765 00002', 'admin', '2222', ?),
      ('user_cashier', ?, 'Ananya Roy', 'cashier@apexplay.in', '+91 98765 00003', 'cashier', '3333', ?)`,
-    [bizId, ownerPass, bizId, managerPass, bizId, cashierPass]
+    [bizId, kaisPass, bizId, ownerPass, bizId, managerPass, bizId, cashierPass]
   );
 
   // Station Categories (Configured: Pool, Snooker, PS5)

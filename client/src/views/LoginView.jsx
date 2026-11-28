@@ -4,10 +4,10 @@ import { Lock, Gamepad2, Shield, User, KeyRound, ArrowRight, Eye, EyeOff, Sparkl
 
 export default function LoginView() {
   const { loginUser, addToast, settings, subscription, openSubscriptionModal } = useApp();
-  const [mode, setMode] = useState('pin'); // 'pin' | 'password'
+  const [mode, setMode] = useState('password'); // Default to Email login for Kais
   const [pin, setPin] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('kais@gmail.com');
+  const [password, setPassword] = useState('kais123');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -37,6 +37,9 @@ export default function LoginView() {
       if (res.success && res.user) {
         addToast(`Welcome back, ${res.user.name} (${res.user.role.toUpperCase()})!`, 'success');
         loginUser(res.user, remember);
+        setTimeout(() => {
+          openSubscriptionModal();
+        }, 350);
       } else {
         setError(res.error || 'Invalid PIN code. Please try again.');
         setPin('');
@@ -67,6 +70,9 @@ export default function LoginView() {
       if (res.success && res.user) {
         addToast(`Welcome back, ${res.user.name}!`, 'success');
         loginUser(res.user, remember);
+        setTimeout(() => {
+          openSubscriptionModal();
+        }, 350);
       } else {
         setError(res.error || 'Invalid email or password.');
       }
@@ -217,7 +223,15 @@ export default function LoginView() {
               <span className="block text-[11px] font-semibold text-slate-400 text-center mb-2.5">
                 Quick One-Click Demo Access:
               </span>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => quickDemoLogin('1234')}
+                  className="py-2 px-1 rounded-xl bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 text-purple-300 text-[11px] font-bold transition flex flex-col items-center"
+                >
+                  <span>👑 Kais</span>
+                  <span className="font-mono text-[10px] text-slate-400 font-normal">PIN: 1234</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => quickDemoLogin('1111')}
@@ -231,7 +245,7 @@ export default function LoginView() {
                   onClick={() => quickDemoLogin('2222')}
                   className="py-2 px-1 rounded-xl bg-cyan-500/10 border border-cyan-500/20 hover:bg-cyan-500/20 text-cyan-300 text-[11px] font-bold transition flex flex-col items-center"
                 >
-                  <span>🛡️ Manager</span>
+                  <span>🛡️ Mgr</span>
                   <span className="font-mono text-[10px] text-slate-400 font-normal">PIN: 2222</span>
                 </button>
                 <button
@@ -250,6 +264,25 @@ export default function LoginView() {
         {/* MODE 2: Email & Password Login */}
         {mode === 'password' && (
           <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <div className="p-3 rounded-2xl bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 flex items-center justify-between">
+              <div>
+                <span className="block text-xs font-bold text-white flex items-center gap-1.5">
+                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  Owner Login (Kais):
+                </span>
+                <span className="block text-[11px] text-cyan-300 font-mono mt-0.5">
+                  kais@gmail.com • pass: kais123
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setEmail('kais@gmail.com'); setPassword('kais123'); }}
+                className="px-2.5 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-dark-950 font-bold text-[11px] transition shadow"
+              >
+                Auto-Fill
+              </button>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">Staff Email</label>
               <input

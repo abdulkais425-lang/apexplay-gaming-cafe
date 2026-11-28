@@ -247,9 +247,18 @@ export default function SubscriptionModal() {
                     onChange={e => setUtrNumber(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-dark-900 border border-slate-700 rounded-xl text-white font-mono text-sm focus:border-amber-400 focus:outline-none"
                   />
-                  <span className="text-[10px] text-slate-500 block mt-1">
-                    Found in payment details inside your PhonePe / GPay receipt.
-                  </span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="text-[10px] text-slate-500">
+                      Found in payment details inside your PhonePe / GPay receipt.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setUtrNumber('987654321012')}
+                      className="text-[10px] text-cyan-400 hover:underline font-mono"
+                    >
+                      Fill Demo UTR (987654321012)
+                    </button>
+                  </div>
                 </div>
 
                 <button
@@ -279,9 +288,18 @@ export default function SubscriptionModal() {
                   onChange={e => setLicenseKey(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-dark-950 border border-slate-700 rounded-xl text-white font-mono text-sm uppercase focus:border-amber-400 focus:outline-none"
                 />
-                <p className="text-xs text-slate-400 mt-2">
-                  If you paid via cash, NEFT, or cheque directly to your software vendor, enter the activation key they provided.
-                </p>
+                <div className="flex items-center justify-between mt-2">
+                  <p className="text-xs text-slate-400">
+                    If you paid via cash or bank transfer, enter your activation key.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLicenseKey('APEX-2026-KAIS-PRO1')}
+                    className="text-[11px] text-cyan-400 hover:underline font-mono shrink-0 ml-2"
+                  >
+                    Fill Key: APEX-2026-KAIS-PRO1
+                  </button>
+                </div>
               </div>
 
               <button

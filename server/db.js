@@ -1,6 +1,7 @@
 import initSqlJs from 'sql.js';
 import fs from 'fs';
 import path from 'path';
+import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -37,9 +38,26 @@ export async function getDb() {
   const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8');
   dbInstance.exec(schemaSql);
   migrateSubscription(dbInstance);
+  ensureKaisUser(dbInstance);
   persist();
 
   return dbInstance;
+}
+
+function ensureKaisUser(db) {
+  try {
+    const res = db.exec("SELECT id FROM users WHERE email = 'kais@gmail.com'");
+    if (!res || !res[0]?.values?.length) {
+      const kaisPass = bcrypt.hashSync('kais123', 10);
+      db.run(
+        `INSERT INTO users (id, business_id, name, email, phone, role, pin_code, password_hash)
+         VALUES ('user_kais', 'biz_apex_main', 'Kais (Owner)', 'kais@gmail.com', '+91 98765 43210', 'owner', '1234', ?)`,
+        [kaisPass]
+      );
+    }
+  } catch (err) {
+    console.error('Error ensuring kais user:', err);
+  }
 }
 
 function migrateSubscription(db) {
