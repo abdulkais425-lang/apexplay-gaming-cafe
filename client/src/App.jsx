@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
+import { LayoutDashboard, Gamepad2, Clock, Receipt, Menu } from 'lucide-react';
 
 // Views
 import DashboardView from './views/DashboardView';
@@ -38,7 +39,7 @@ import SubscriptionInvoiceModal from './components/modals/SubscriptionInvoiceMod
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const { currentUser, notifications } = useApp();
+  const { currentUser, notifications, mobileMenuOpen, setMobileMenuOpen, stations } = useApp();
 
   // Check if this is a live customer view URL: /live or /live/:token
   const path = window.location.pathname;
@@ -79,19 +80,105 @@ function MainApp() {
   };
 
   return (
-    <div className="flex h-screen bg-dark-900 text-slate-100 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <div className="flex h-screen dark:bg-dark-900 bg-slate-100 dark:text-slate-100 text-slate-800 overflow-hidden font-sans transition-colors duration-200">
+      {/* Desktop Sidebar (visible only on large screens >= 1024px) */}
+      <div className="hidden lg:flex shrink-0">
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      </div>
+
+      {/* Mobile Slide-over Drawer (visible on mobile/tablet when mobileMenuOpen is true) */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          {/* Darkened Backdrop Overlay */}
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          {/* Slide-out Sidebar Drawer */}
+          <div className="relative w-72 max-w-[85vw] h-full shadow-2xl flex flex-col z-10 animate-slideRight">
+            <Sidebar
+              activeTab={activeTab}
+              setActiveTab={(tab) => {
+                setActiveTab(tab);
+                setMobileMenuOpen(false);
+              }}
+              onClose={() => setMobileMenuOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
         <Header />
 
-        {/* View Content */}
-        <main className="flex-1 overflow-y-auto bg-dark-900">
+        {/* View Content (with bottom padding on mobile for the bottom nav bar) */}
+        <main className="flex-1 overflow-y-auto pb-20 lg:pb-0 dark:bg-dark-900 bg-slate-50 transition-colors duration-200">
           {renderActiveView()}
         </main>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar (Gold Standard for GameBiller / Mobile POS) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 dark:bg-dark-950/95 bg-white/95 backdrop-blur-lg border-t dark:border-slate-800 border-slate-200 px-2 py-1.5 flex items-center justify-around select-none shadow-xl">
+        <button
+          onClick={() => setActiveTab('dashboard')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition ${
+            activeTab === 'dashboard'
+              ? 'dark:text-cyan-400 text-cyan-600 font-bold'
+              : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <LayoutDashboard className="w-5 h-5" />
+          <span className="text-[10px]">Dashboard</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('stations')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition relative ${
+            activeTab === 'stations'
+              ? 'dark:text-cyan-400 text-cyan-600 font-bold'
+              : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Gamepad2 className="w-5 h-5" />
+          <span className="text-[10px]">Stations</span>
+          {stations?.length > 0 && (
+            <span className="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-cyan-500" />
+          )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('sessions')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition relative ${
+            activeTab === 'sessions'
+              ? 'dark:text-cyan-400 text-cyan-600 font-bold'
+              : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Clock className="w-5 h-5" />
+          <span className="text-[10px]">Live Play</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('pos')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition relative ${
+            activeTab === 'pos'
+              ? 'dark:text-cyan-400 text-cyan-600 font-bold'
+              : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Receipt className="w-5 h-5" />
+          <span className="text-[10px]">Billing</span>
+        </button>
+
+        <button
+          onClick={() => setMobileMenuOpen(true)}
+          className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl dark:text-slate-400 text-slate-500 hover:text-cyan-500 transition"
+        >
+          <Menu className="w-5 h-5" />
+          <span className="text-[10px]">All Menus</span>
+        </button>
       </div>
 
       {/* Global Modals */}

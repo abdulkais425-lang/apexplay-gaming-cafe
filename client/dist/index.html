@@ -9,23 +9,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('apexplay_theme');
+          if (t === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+          } else {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          }
+        } catch(e) {}
+      })();
+    </script>
     <style>
-      /* Ensure base background is always dark so white flash never occurs */
       html, body {
-        background-color: #0b0f19 !important;
-        color: #f1f5f9;
         margin: 0;
         padding: 0;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+      html.dark, html.dark body {
+        background-color: #0b0f19 !important;
+        color: #f1f5f9;
+      }
+      html.light, html.light body {
+        background-color: #f8fafc !important;
+        color: #0f172a;
       }
       #file-protocol-warning {
         display: none;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DjdqxSGG.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dq9R61B0.css">
+    <script type="module" crossorigin src="./assets/index-Mvssv5uI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CbpN0Ztb.css">
   </head>
-  <body class="bg-dark-900 text-slate-100 antialiased selection:bg-cyan-500 selection:text-white" style="background-color: #0b0f19;">
+  <body class="dark:bg-dark-900 bg-slate-50 dark:text-slate-100 text-slate-900 antialiased selection:bg-cyan-500 selection:text-white transition-colors duration-200">
     <!-- Immediate Diagnostic Banner if opened directly via file:// -->
     <div id="file-protocol-warning" style="display:none; min-height: 100vh; background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0b0f19 80%); align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;">
       <div style="max-width: 680px; width: 100%; background: #111827; border: 1px solid #06b6d4; border-radius: 16px; padding: 36px; box-shadow: 0 25px 50px -12px rgba(6, 182, 212, 0.25); text-align: left;">

@@ -40,6 +40,36 @@ export function AppProvider({ children }) {
   const [pendingOrders, setPendingOrders] = useState([]);
   const [notifications, setNotifications] = useState([]);
 
+  // Theme: 'dark' (default cyber mode) or 'light' (clean counter mode)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('apexplay_theme');
+      return saved ? saved : 'dark';
+    } catch (e) {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('apexplay_theme', theme);
+    } catch (e) {}
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  // Mobile navigation drawer state
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Active Modals state
   const [modalState, setModalState] = useState({
     startSessionStation: null,
@@ -335,7 +365,11 @@ export function AppProvider({ children }) {
       openQrModal,
       openSubscriptionModal,
       openSubscriptionInvoice,
-      closeModals
+      closeModals,
+      theme,
+      toggleTheme,
+      mobileMenuOpen,
+      setMobileMenuOpen
     }}>
       {children}
     </AppContext.Provider>

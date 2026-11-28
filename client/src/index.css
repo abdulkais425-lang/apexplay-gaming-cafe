@@ -4,8 +4,41 @@
 
 @layer base {
   body {
-    @apply bg-dark-900 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white min-h-screen overflow-x-hidden;
+    @apply dark:bg-dark-900 bg-slate-50 dark:text-slate-100 text-slate-800 font-sans antialiased selection:bg-cyan-500 selection:text-white min-h-screen overflow-x-hidden transition-colors duration-200;
   }
+}
+
+/* Light Mode System Support & Card Adaptation */
+html.light {
+  color-scheme: light;
+}
+html.light .bg-dark-950 {
+  background-color: #ffffff;
+}
+html.light .bg-dark-900 {
+  background-color: #f8fafc;
+}
+html.light .bg-dark-850 {
+  background-color: #ffffff;
+}
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/60 {
+  border-color: #e2e8f0;
+}
+html.light .border-slate-700,
+html.light .border-slate-700\/80,
+html.light .border-slate-700\/60 {
+  border-color: #cbd5e1;
+}
+
+/* Utility to hide scrollbars smoothly on touch & mobile chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Custom modern scrollbars */
@@ -13,15 +46,25 @@
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track {
+.dark ::-webkit-scrollbar-track {
   background: #0b0f19;
 }
-::-webkit-scrollbar-thumb {
+.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.dark ::-webkit-scrollbar-thumb {
   background: #1e293b;
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
+.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #334155;
+}
+.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 /* Thermal printer print styling */
