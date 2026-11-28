@@ -48,17 +48,18 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       ]
     },
     {
-      title: 'Store & Finance',
+      title: 'Pantry & Cash Desk',
       items: [
-        { id: 'inventory', label: 'Products & Stock', icon: Package },
-        { id: 'cashier', label: 'Cash Register', icon: Banknote },
-        { id: 'expenses', label: 'Expenses', icon: TrendingDown },
-        { id: 'income', label: 'Additional Income', icon: TrendingUp }
+        { id: 'inventory', label: 'Snacks & Stock', icon: Package },
+        { id: 'cashier', label: 'Cash Drawer', icon: Banknote },
+        { id: 'expenses', label: 'Shop Expenses', icon: TrendingDown },
+        { id: 'income', label: 'Other Income', icon: TrendingUp }
       ]
     },
     {
-      title: 'Admin',
+      title: 'Admin & System',
       items: [
+        { id: 'subscription', label: 'Subscription Details', icon: Crown, badge: `${daysRemaining}d`, badgeColor: 'bg-amber-500/80' },
         { id: 'staff', label: 'Staff Management', icon: UserCheck },
         { id: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
         { id: 'logs', label: 'Activity Logs', icon: History },

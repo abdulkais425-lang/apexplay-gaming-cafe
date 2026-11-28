@@ -20,6 +20,7 @@ import ReportsView from './views/ReportsView';
 import CashRegisterView from './views/CashRegisterView';
 import ActivityLogsView from './views/ActivityLogsView';
 import SettingsView from './views/SettingsView';
+import SubscriptionView from './views/SubscriptionView';
 import CustomerLiveView from './views/CustomerLiveView';
 import LoginView from './views/LoginView';
 
@@ -70,6 +71,7 @@ function MainApp() {
       case 'income': return <IncomeView />;
       case 'reports': return <ReportsView />;
       case 'cashier': return <CashRegisterView />;
+      case 'subscription': return <SubscriptionView />;
       case 'logs': return <ActivityLogsView />;
       case 'settings': return <SettingsView />;
       default: return <DashboardView />;
