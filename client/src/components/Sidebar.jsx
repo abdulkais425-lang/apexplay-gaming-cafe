@@ -28,6 +28,11 @@ export default function Sidebar({ activeTab, setActiveTab }) {
 
   const cafeName = settings?.name || 'ApexPlay';
 
+  const daysRemaining = subscription?.daysRemaining ?? 365;
+  const isExpired = subscription?.status === 'expired' || daysRemaining <= 0;
+  // Only show warning if expiring within 1 month (30 days) or expired
+  const showLicenseAlert = isExpired || daysRemaining <= 30;
+
   const navSections = [
     {
       title: 'Operations',
@@ -67,11 +72,6 @@ export default function Sidebar({ activeTab, setActiveTab }) {
       ]
     }
   ];
-
-  const daysRemaining = subscription?.daysRemaining ?? 365;
-  const isExpired = subscription?.status === 'expired' || daysRemaining <= 0;
-  // Only show warning if expiring within 1 month (30 days) or expired
-  const showLicenseAlert = isExpired || daysRemaining <= 30;
 
   return (
     <aside className="w-64 bg-dark-950 border-r border-slate-800/80 flex flex-col h-screen select-none shrink-0 font-sans">

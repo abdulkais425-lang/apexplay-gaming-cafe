@@ -97,7 +97,8 @@ export function AppProvider({ children }) {
   // WebSocket Connection
   useEffect(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.hostname}:5000`;
+    const host = window.location.port === '3000' ? `${window.location.hostname}:5000` : window.location.host;
+    const wsUrl = `${protocol}//${host}`;
     let ws = null;
     let reconnectTimeout = null;
 
