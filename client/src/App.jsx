@@ -23,7 +23,6 @@ import StopBillingModal from './components/modals/StopBillingModal';
 import AddFnbModal from './components/modals/AddFnbModal';
 import TransferStationModal from './components/modals/TransferStationModal';
 import ThermalReceiptModal from './components/modals/ThermalReceiptModal';
-import ShiftCloseModal from './components/modals/ShiftCloseModal';
 import CustomerQrModal from './components/modals/CustomerQrModal';
 
 function MainApp() {
@@ -165,7 +164,6 @@ function MainApp() {
       <AddFnbModal />
       <TransferStationModal />
       <ThermalReceiptModal />
-      <ShiftCloseModal />
       <CustomerQrModal />
 
       {/* Global Toast Notifications Container */}

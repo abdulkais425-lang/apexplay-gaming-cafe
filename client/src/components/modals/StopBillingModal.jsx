@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { formatINR, formatDuration } from '../../utils/formatters';
-import { Receipt, CheckCircle, Plus, Trash2, X, CreditCard, Banknote, QrCode } from 'lucide-react';
+import { Receipt, CheckCircle, Plus, Trash2, X, Banknote, QrCode } from 'lucide-react';
 
 export default function StopBillingModal() {
   const { modalState, closeModals, refreshAll, addToast, openThermalReceipt, currentUser, settings } = useApp();
@@ -144,73 +144,73 @@ export default function StopBillingModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-dark-850 border border-slate-700/80 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div className="dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/60 bg-dark-800">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b dark:border-slate-800 border-slate-200 dark:bg-dark-800 bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/20">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Finalize Bill & Checkout</h2>
-              <p className="text-xs text-slate-400">
-                {station.name} &bull; Customer: <span className="text-white font-medium">{station.customer_name || 'Walk-in Guest'}</span>
+              <h2 className="text-base sm:text-lg font-bold dark:text-white text-slate-900">Finalize Bill & Checkout</h2>
+              <p className="text-xs dark:text-slate-400 text-slate-500">
+                {station.name} &bull; Customer: <span className="font-bold dark:text-white text-slate-900">{station.customer_name || 'Walk-in Guest'}</span>
               </p>
             </div>
           </div>
           <button
             onClick={closeModals}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
           {/* Summary Box */}
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-dark-900 border border-slate-800 text-center">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 p-3.5 sm:p-4 rounded-xl dark:bg-dark-900 bg-slate-50 border dark:border-slate-800 border-slate-200 text-center">
             <div>
-              <span className="text-xs text-slate-400 block mb-0.5">Duration</span>
-              <span className="text-base font-bold text-white font-mono">
+              <span className="text-[11px] font-semibold dark:text-slate-400 text-slate-500 uppercase tracking-wider block mb-0.5">Duration</span>
+              <span className="text-base sm:text-lg font-black dark:text-white text-slate-900 font-mono tracking-tight block">
                 {formatDuration(sessionData.playingSeconds || 0)}
               </span>
-              <span className="text-[10px] text-slate-500 block">
+              <span className="text-[10px] font-medium text-slate-500 block">
                 ({sessionData.billableMinutes || 0} billable mins)
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-400 block mb-0.5">Gaming Charges</span>
-              <span className="text-base font-bold text-cyan-400 font-mono">
+              <span className="text-[11px] font-semibold dark:text-slate-400 text-slate-500 uppercase tracking-wider block mb-0.5">Gaming Charges</span>
+              <span className="text-base sm:text-lg font-black text-blue-600 dark:text-cyan-400 font-mono tracking-tight block">
                 {formatINR(gamingAmount)}
               </span>
-              <span className="text-[10px] text-slate-500 block">
+              <span className="text-[10px] font-medium text-slate-500 block">
                 Rate: {formatINR(station.hourly_rate || 120)}/hr
               </span>
             </div>
             <div>
-              <span className="text-xs text-slate-400 block mb-0.5">F&B Snacks & Drinks</span>
-              <span className="text-base font-bold text-amber-400 font-mono">
+              <span className="text-[11px] font-semibold dark:text-slate-400 text-slate-500 uppercase tracking-wider block mb-0.5">F&B Snacks</span>
+              <span className="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight block">
                 {formatINR(fnbAmount)}
               </span>
-              <span className="text-[10px] text-slate-500 block">
-                {sessionData.fnbItems?.length || 0} items attached
+              <span className="text-[10px] font-medium text-slate-500 block">
+                {sessionData.fnbItems?.length || 0} items
               </span>
             </div>
           </div>
 
           {/* Attached items breakdown */}
           {sessionData.fnbItems && sessionData.fnbItems.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-dark-900/60 border border-slate-800/80">
-              <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <div className="p-3.5 rounded-xl dark:bg-dark-900 bg-slate-50 border dark:border-slate-800 border-slate-200">
+              <h4 className="text-xs font-bold dark:text-slate-300 text-slate-700 uppercase tracking-wider mb-2">
                 Attached Food & Beverages
               </h4>
-              <div className="space-y-1 text-xs">
+              <div className="space-y-1.5 text-xs">
                 {sessionData.fnbItems.map(item => (
-                  <div key={item.id} className="flex justify-between items-center text-slate-300">
+                  <div key={item.id} className="flex justify-between items-center dark:text-slate-300 text-slate-700">
                     <span>{item.quantity}x {item.product_name}</span>
-                    <span className="font-mono">{formatINR(item.quantity * item.selling_price)}</span>
+                    <span className="font-mono font-bold dark:text-white text-slate-900">{formatINR(item.quantity * item.selling_price)}</span>
                   </div>
                 ))}
               </div>
@@ -218,17 +218,17 @@ export default function StopBillingModal() {
           )}
 
           {/* Adjustments: Discount & Manual Charges */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label className="text-xs font-bold dark:text-slate-300 text-slate-700 uppercase tracking-wider">
                   Discount (Optional)
                 </label>
                 {Number(discountValue || 0) > 0 && (
                   <button
                     type="button"
                     onClick={() => setDiscountValue('')}
-                    className="text-[11px] text-rose-400 hover:text-rose-300 normal-case font-normal"
+                    className="text-[11px] text-rose-500 hover:underline font-semibold"
                   >
                     Clear
                   </button>
@@ -238,7 +238,7 @@ export default function StopBillingModal() {
                 <select
                   value={discountType}
                   onChange={e => setDiscountType(e.target.value)}
-                  className="px-2.5 py-2 bg-dark-900 border border-slate-700 rounded-xl text-white text-xs"
+                  className="px-3 py-2 dark:bg-dark-900 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl dark:text-white text-slate-900 text-xs font-semibold"
                 >
                   <option value="fixed">Fixed ₹</option>
                   <option value="percent">% Off</option>
@@ -253,21 +253,21 @@ export default function StopBillingModal() {
                     setDiscountValue(val === '' ? '' : Math.max(0, parseFloat(val) || 0));
                   }}
                   placeholder="0 (No discount)"
-                  className="flex-1 px-3 py-2 bg-dark-900 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-500 focus:outline-none placeholder-slate-500"
+                  className="flex-1 px-3 py-2 dark:bg-dark-900 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl dark:text-white text-slate-900 text-sm focus:border-blue-500 focus:outline-none placeholder-slate-400"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label className="text-xs font-bold dark:text-slate-300 text-slate-700 uppercase tracking-wider">
                   Manual Charges (Optional)
                 </label>
                 {Number(manualCharge || 0) > 0 && (
                   <button
                     type="button"
                     onClick={() => setManualCharge('')}
-                    className="text-[11px] text-rose-400 hover:text-rose-300 normal-case font-normal"
+                    className="text-[11px] text-rose-500 hover:underline font-semibold"
                   >
                     Clear
                   </button>
@@ -283,58 +283,57 @@ export default function StopBillingModal() {
                   setManualCharge(val === '' ? '' : Math.max(0, parseFloat(val) || 0));
                 }}
                 placeholder="₹ Extra fee (Optional)"
-                className="w-full px-3 py-2 bg-dark-900 border border-slate-700 rounded-xl text-white text-sm focus:border-cyan-500 focus:outline-none placeholder-slate-500"
+                className="w-full px-3 py-2 dark:bg-dark-900 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl dark:text-white text-slate-900 text-sm focus:border-blue-500 focus:outline-none placeholder-slate-400"
               />
             </div>
           </div>
 
-          {/* Payment Method Selector */}
+          {/* Payment Method Selector (Only Cash and UPI, Debit card & Wallet removed) */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="text-xs font-bold dark:text-slate-300 text-slate-700 uppercase tracking-wider">
                 Payment Method
               </label>
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-cyan-400">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-blue-600 dark:text-cyan-400">
                 <input
                   type="checkbox"
                   checked={isSplit}
                   onChange={e => setIsSplit(e.target.checked)}
-                  className="rounded bg-dark-900 border-slate-700 text-cyan-500 focus:ring-0"
+                  className="rounded dark:bg-dark-900 bg-slate-100 border-slate-400 dark:border-slate-700 text-blue-600 focus:ring-0"
                 />
                 Split Payment (Cash + UPI)
               </label>
             </div>
 
             {!isSplit ? (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {[
-                  { id: 'upi', label: 'UPI / QR', icon: QrCode },
                   { id: 'cash', label: 'Cash', icon: Banknote },
-                  { id: 'card', label: 'Debit/Credit', icon: CreditCard },
-                  { id: 'wallet', label: 'Wallet', icon: CheckCircle }
+                  { id: 'upi', label: 'UPI / QR', icon: QrCode }
                 ].map(m => {
                   const Icon = m.icon;
+                  const isSelected = paymentMethod === m.id;
                   return (
                     <button
                       key={m.id}
                       type="button"
                       onClick={() => setPaymentMethod(m.id)}
-                      className={`flex flex-col items-center justify-center py-2.5 px-3 rounded-xl border text-xs font-medium transition ${
-                        paymentMethod === m.id
-                          ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-md shadow-cyan-500/10'
-                          : 'border-slate-800 bg-dark-900 text-slate-400 hover:border-slate-700 hover:text-white'
+                      className={`flex flex-col items-center justify-center py-3 px-4 rounded-xl border text-xs font-bold transition active:scale-98 cursor-pointer ${
+                        isSelected
+                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-600/10 text-blue-600 dark:text-cyan-400 shadow-md ring-1 ring-blue-500/30'
+                          : 'dark:border-slate-800 border-slate-200 dark:bg-dark-900 bg-slate-50 dark:text-slate-400 text-slate-600 hover:border-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      <Icon className="w-4 h-4 mb-1" />
-                      {m.label}
+                      <Icon className="w-5 h-5 mb-1" />
+                      <span>{m.label}</span>
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-dark-900 border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl dark:bg-dark-900 bg-slate-50 border dark:border-slate-800 border-slate-200">
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Cash Part (₹)</label>
+                  <label className="block text-xs font-semibold dark:text-slate-400 text-slate-600 mb-1">Cash Part (₹)</label>
                   <input
                     type="number"
                     value={splitCash}
@@ -343,11 +342,11 @@ export default function StopBillingModal() {
                       setSplitCash(c);
                       setSplitUpi(Math.max(0, calculations.total - c));
                     }}
-                    className="w-full px-3 py-1.5 bg-dark-850 border border-slate-700 rounded-lg text-white text-sm"
+                    className="w-full px-3 py-2 dark:bg-dark-850 bg-white border dark:border-slate-700 border-slate-300 rounded-lg dark:text-white text-slate-900 text-sm font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">UPI Part (₹)</label>
+                  <label className="block text-xs font-semibold dark:text-slate-400 text-slate-600 mb-1">UPI Part (₹)</label>
                   <input
                     type="number"
                     value={splitUpi}
@@ -356,7 +355,7 @@ export default function StopBillingModal() {
                       setSplitUpi(u);
                       setSplitCash(Math.max(0, calculations.total - u));
                     }}
-                    className="w-full px-3 py-1.5 bg-dark-850 border border-slate-700 rounded-lg text-white text-sm"
+                    className="w-full px-3 py-2 dark:bg-dark-850 bg-white border dark:border-slate-700 border-slate-300 rounded-lg dark:text-white text-slate-900 text-sm font-bold"
                   />
                 </div>
               </div>
@@ -364,39 +363,39 @@ export default function StopBillingModal() {
           </div>
 
           {/* Reference code / Notes */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               value={txnRef}
               onChange={e => setTxnRef(e.target.value)}
               placeholder="UPI Ref / Txn ID (Optional)"
-              className="px-3 py-2 bg-dark-900 border border-slate-700 rounded-xl text-white text-xs placeholder-slate-500"
+              className="px-3.5 py-2 dark:bg-dark-900 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl dark:text-white text-slate-900 text-xs placeholder-slate-400"
             />
             <input
               type="text"
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder="Invoice Notes (Optional)"
-              className="px-3 py-2 bg-dark-900 border border-slate-700 rounded-xl text-white text-xs placeholder-slate-500"
+              className="px-3.5 py-2 dark:bg-dark-900 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl dark:text-white text-slate-900 text-xs placeholder-slate-400"
             />
           </div>
 
           {/* Total Payable breakdown (Pure charges - discounts, Zero GST/Tax) */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-dark-900 to-dark-800 border border-slate-700/80 space-y-2">
-            <div className="flex justify-between text-xs text-slate-400">
+          <div className="p-4 rounded-xl dark:bg-dark-900 bg-slate-50 border dark:border-slate-800 border-slate-200 space-y-2">
+            <div className="flex justify-between text-xs dark:text-slate-400 text-slate-600">
               <span>Gross Amount</span>
-              <span className="font-mono text-white">{formatINR(calculations.gross)}</span>
+              <span className="font-mono font-bold dark:text-white text-slate-900">{formatINR(calculations.gross)}</span>
             </div>
             {calculations.discount > 0 && (
-              <div className="flex justify-between text-xs text-rose-400">
+              <div className="flex justify-between text-xs text-rose-500 font-semibold">
                 <span>Discount Applied</span>
                 <span className="font-mono">-{formatINR(calculations.discount)}</span>
               </div>
             )}
-            <div className="pt-2 border-t border-slate-700/60 flex justify-between items-center">
+            <div className="pt-2 border-t dark:border-slate-800 border-slate-200 flex items-center justify-between">
               <div>
-                <span className="text-xs uppercase tracking-wider text-slate-400 block">Total Payable</span>
-                <span className="text-2xl font-black text-cyan-400 font-mono tracking-tight">
+                <span className="text-xs uppercase tracking-wider dark:text-slate-400 text-slate-500 block">Total Payable</span>
+                <span className="text-2xl font-black text-blue-600 dark:text-cyan-400 font-mono tracking-tight">
                   {formatINR(calculations.total)}
                 </span>
               </div>
@@ -404,7 +403,7 @@ export default function StopBillingModal() {
                 type="button"
                 onClick={handleCheckout}
                 disabled={loading}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition disabled:opacity-50 flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition disabled:opacity-50 flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <CheckCircle className="w-5 h-5" />
                 {loading ? 'Processing...' : 'Collect Payment & Print'}

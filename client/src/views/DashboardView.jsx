@@ -419,17 +419,17 @@ export default function DashboardView({ onNavigatePos }) {
         </div>
 
         {/* Action Buttons: Add Station & Add Category */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
           <button
             onClick={handleOpenAddStation}
-            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+            className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Station</span>
           </button>
           <button
             onClick={() => setShowAddCategory(true)}
-            className="px-3 py-1.5 rounded-xl dark:bg-dark-850 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-200 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+            className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-xl dark:bg-dark-850 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-200 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
           >
             <FolderPlus className="w-3.5 h-3.5 text-cyan-500" />
             <span>+ Category</span>
@@ -482,35 +482,8 @@ export default function DashboardView({ onNavigatePos }) {
 
           return (
             <div key={station.id} className="flex flex-col">
-              {/* Top Toggle Switch Aligned on Right: Stop timer [toggle switch] */}
-              <div className="flex items-center justify-end gap-2 mb-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium select-none pr-1">
-                <span>Stop timer</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={isPlaying || isPaused}
-                  onClick={() => {
-                    if (isPlaying || isPaused) {
-                      handleStopSession(station.current_session_id, station);
-                    } else if (isAvailable) {
-                      handleStartSession(station.id);
-                    }
-                  }}
-                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    isPlaying || isPaused ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
-                  }`}
-                  title={isPlaying || isPaused ? 'Click to stop timer and bill' : 'Click to start timer'}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                      isPlaying || isPaused ? 'translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Station Card (Matching Reference: white/dark card, rounded-2xl, clean border) */}
-              <div className="rounded-2xl dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 p-4 shadow-sm flex flex-col justify-between transition-all duration-200 hover:shadow-md">
+              {/* Station Card (Clean GameBiller card: rounded-2xl, high contrast, mobile optimized) */}
+              <div className="rounded-2xl dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 p-4 shadow-sm flex flex-col justify-between transition-all duration-200 hover:shadow-md h-full">
                 <div>
                   {/* Card Header: Bullet Dot + Station Title */}
                   <div className="flex items-center gap-2 mb-1">
@@ -539,28 +512,28 @@ export default function DashboardView({ onNavigatePos }) {
                     )}
                   </div>
 
-                  {/* 4-Tactile Action Buttons Row (Start | Pause | Done | Reset) */}
+                  {/* 4-Tactile Action Buttons Row (Start | Pause | Done | Reset) - Touch-optimized for mobile & desktop */}
                   <div className="grid grid-cols-4 gap-1.5 sm:gap-2 my-2.5">
-                    {/* [ Start ] */}
+                    {/* [ Start / Resume ] */}
                     {isPaused ? (
                       <button
                         onClick={() => handleResumeSession(station.current_session_id)}
-                        className="py-2 px-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-1"
+                        className="min-h-[44px] py-2.5 px-1 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <Play className="w-3 h-3 fill-white" />
+                        <Play className="w-3.5 h-3.5 fill-white shrink-0" />
                         <span>Resume</span>
                       </button>
                     ) : (
                       <button
                         onClick={() => isAvailable && handleStartSession(station.id)}
                         disabled={!isAvailable}
-                        className={`py-2 px-1 rounded-lg font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-1 ${
+                        className={`min-h-[44px] py-2.5 px-1 rounded-xl font-bold text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1 ${
                           isAvailable
-                            ? 'bg-blue-600 hover:bg-blue-500 text-white cursor-pointer'
+                            ? 'bg-blue-600 hover:bg-blue-500 text-white cursor-pointer shadow-blue-600/20'
                             : 'bg-slate-100 dark:bg-dark-900 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-60'
                         }`}
                       >
-                        <Play className="w-3 h-3 fill-current" />
+                        <Play className="w-3.5 h-3.5 fill-current shrink-0" />
                         <span>Start</span>
                       </button>
                     )}
@@ -569,13 +542,13 @@ export default function DashboardView({ onNavigatePos }) {
                     <button
                       onClick={() => isPlaying && handlePauseSession(station.current_session_id)}
                       disabled={!isPlaying}
-                      className={`py-2 px-1 rounded-lg font-semibold text-xs border transition active:scale-95 flex items-center justify-center gap-1 ${
+                      className={`min-h-[44px] py-2.5 px-1 rounded-xl font-bold text-xs sm:text-sm border transition active:scale-95 flex items-center justify-center gap-1 ${
                         isPlaying
-                          ? 'bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80 cursor-pointer'
+                          ? 'bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 cursor-pointer shadow-sm'
                           : 'bg-slate-100/60 dark:bg-dark-900/60 text-slate-400 dark:text-slate-600 border-transparent cursor-not-allowed opacity-50'
                       }`}
                     >
-                      <Pause className="w-3 h-3" />
+                      <Pause className="w-3.5 h-3.5 shrink-0" />
                       <span>Pause</span>
                     </button>
 
@@ -583,13 +556,13 @@ export default function DashboardView({ onNavigatePos }) {
                     <button
                       onClick={() => (isPlaying || isPaused || isBilling) && handleStopSession(station.current_session_id, station)}
                       disabled={isAvailable}
-                      className={`py-2 px-1 rounded-lg font-semibold text-xs border transition active:scale-95 flex items-center justify-center gap-1 ${
+                      className={`min-h-[44px] py-2.5 px-1 rounded-xl font-bold text-xs sm:text-sm border transition active:scale-95 flex items-center justify-center gap-1 ${
                         (isPlaying || isPaused || isBilling)
-                          ? 'bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80 cursor-pointer'
+                          ? 'bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 cursor-pointer shadow-sm'
                           : 'bg-slate-100/60 dark:bg-dark-900/60 text-slate-400 dark:text-slate-600 border-transparent cursor-not-allowed opacity-50'
                       }`}
                     >
-                      <Square className="w-3 h-3 fill-current" />
+                      <Square className="w-3.5 h-3.5 fill-current shrink-0" />
                       <span>Done</span>
                     </button>
 
@@ -602,9 +575,9 @@ export default function DashboardView({ onNavigatePos }) {
                           addToast('Station is already idle.', 'info');
                         }
                       }}
-                      className="py-2 px-1 rounded-lg font-semibold text-xs border bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80 transition active:scale-95 flex items-center justify-center gap-1"
+                      className="min-h-[44px] py-2.5 px-1 rounded-xl font-bold text-xs sm:text-sm border bg-slate-100 hover:bg-slate-200 dark:bg-dark-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700 transition active:scale-95 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                     >
-                      <ArrowRightLeft className="w-3 h-3" />
+                      <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
                       <span>Reset</span>
                     </button>
                   </div>

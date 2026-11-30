@@ -237,7 +237,6 @@ export default function BillingPosView() {
                 >
                   <option value="upi">UPI / QR</option>
                   <option value="cash">Cash</option>
-                  <option value="card">Card</option>
                 </select>
               </div>
 

@@ -35,44 +35,44 @@ export default function ThermalReceiptModal() {
   const qrValue = `${window.location.origin}/live/inv_${invoice.id}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-dark-850 border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div className="dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Controls bar */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-700/60 bg-dark-800">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b dark:border-slate-800 border-slate-200 dark:bg-dark-800 bg-slate-50">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-300">Format:</span>
+            <span className="text-xs font-bold dark:text-slate-300 text-slate-700">Format:</span>
             <button
               onClick={() => setPaperWidth('80mm')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition ${paperWidth === '80mm' ? 'bg-cyan-500 text-white' : 'bg-dark-900 text-slate-400'}`}
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition ${paperWidth === '80mm' ? 'bg-blue-600 text-white shadow-sm' : 'dark:bg-dark-900 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-400 text-slate-600'}`}
             >
-              80mm Standard
+              80mm
             </button>
             <button
               onClick={() => setPaperWidth('58mm')}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition ${paperWidth === '58mm' ? 'bg-cyan-500 text-white' : 'bg-dark-900 text-slate-400'}`}
+              className={`px-2.5 py-1 rounded text-xs font-semibold transition ${paperWidth === '58mm' ? 'bg-blue-600 text-white shadow-sm' : 'dark:bg-dark-900 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-400 text-slate-600'}`}
             >
-              58mm Compact
+              58mm
             </button>
-            <label className="flex items-center gap-1.5 ml-2 text-xs text-slate-400 cursor-pointer">
+            <label className="flex items-center gap-1.5 ml-2 text-xs font-semibold dark:text-slate-400 text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isDuplicate}
                 onChange={e => setIsDuplicate(e.target.checked)}
-                className="rounded bg-dark-900 border-slate-700 text-cyan-500"
+                className="rounded border-slate-300 dark:border-slate-700 text-blue-600"
               />
-              Duplicate Copy
+              Duplicate
             </label>
           </div>
           <button
             onClick={closeModals}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Printable Thermal Receipt Container */}
-        <div className="p-6 overflow-y-auto flex justify-center bg-slate-900/60">
+        <div className="p-4 sm:p-6 overflow-y-auto flex justify-center bg-slate-100 dark:bg-slate-900/60">
           <div
             id="printable-receipt"
             style={{ width: paperWidth === '58mm' ? '280px' : '380px' }}
@@ -193,27 +193,27 @@ export default function ThermalReceiptModal() {
         </div>
 
         {/* Action bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-700/60 bg-dark-800">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-t dark:border-slate-800 border-slate-200 dark:bg-dark-800 bg-slate-50">
           <button
             onClick={handleWhatsAppShare}
-            className="px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="px-3.5 py-2 rounded-xl bg-emerald-600/10 dark:bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/20 text-xs font-bold flex items-center gap-1.5 transition"
           >
             <Share2 className="w-4 h-4" />
-            Share WhatsApp
+            <span>WhatsApp</span>
           </button>
           <div className="flex gap-2">
             <button
               onClick={closeModals}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-850 text-xs font-medium transition"
+              className="px-4 py-2 rounded-xl border dark:border-slate-700 border-slate-300 dark:text-slate-300 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
             >
               Close
             </button>
             <button
               onClick={handlePrint}
-              className="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 flex items-center gap-1.5 transition"
+              className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition"
             >
               <Printer className="w-4 h-4" />
-              Print Receipt
+              <span>Print Receipt</span>
             </button>
           </div>
         </div>

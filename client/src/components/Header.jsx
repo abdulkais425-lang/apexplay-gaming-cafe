@@ -163,10 +163,10 @@ export default function Header({ activeTab = 'dashboard' }) {
           <button
             onClick={logoutUser}
             title="Log Out"
-            className="p-2 sm:px-3 sm:py-2 rounded-xl dark:bg-dark-950 bg-slate-100 border dark:border-slate-800 border-slate-200 text-slate-500 hover:text-rose-500 hover:border-rose-500/50 hover:bg-rose-500/10 transition flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl dark:bg-dark-950 bg-slate-100 border dark:border-slate-800 border-slate-200 text-rose-500 hover:border-rose-500/50 hover:bg-rose-500/10 transition flex items-center gap-1.5 cursor-pointer font-bold text-xs"
           >
-            <LogOut className="w-4 h-4 text-rose-500" />
-            <span className="text-xs font-semibold text-rose-500 hidden md:inline">Log out</span>
+            <LogOut className="w-4 h-4 text-rose-500 shrink-0" />
+            <span>Log Out</span>
           </button>
         </div>
       </div>
