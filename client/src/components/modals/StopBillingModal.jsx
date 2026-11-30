@@ -19,13 +19,10 @@ export default function StopBillingModal() {
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const taxRate = settings?.default_tax_rate || 18.0;
-  const taxInclusive = Boolean(settings?.tax_inclusive);
-
   const gamingAmount = Number(sessionData?.gamingCharge) || 0;
   const fnbAmount = Number(sessionData?.fnbCharge) || 0;
 
-  // Real-time calculation
+  // Real-time calculation (Zero tax / GST per business requirements)
   const calculations = useMemo(() => {
     const gross = gamingAmount + fnbAmount + Number(manualCharge || 0);
 
@@ -38,34 +35,15 @@ export default function StopBillingModal() {
     discount = Math.round(discount * 100) / 100;
 
     const subtotal = Math.max(0, gross - discount);
-
-    let cgst = 0;
-    let sgst = 0;
-    let total = 0;
-
-    if (taxInclusive) {
-      const base = subtotal / (1 + taxRate / 100);
-      const tax = subtotal - base;
-      cgst = Math.round((tax / 2) * 100) / 100;
-      sgst = Math.round((tax / 2) * 100) / 100;
-      total = subtotal;
-    } else {
-      const tax = subtotal * (taxRate / 100);
-      cgst = Math.round((tax / 2) * 100) / 100;
-      sgst = Math.round((tax / 2) * 100) / 100;
-      total = Math.round((subtotal + tax) * 100) / 100;
-    }
+    const total = subtotal;
 
     return {
       gross,
       discount,
       subtotal,
-      cgst,
-      sgst,
-      totalTax: cgst + sgst,
       total
     };
-  }, [gamingAmount, fnbAmount, manualCharge, discountType, discountValue, taxRate, taxInclusive]);
+  }, [gamingAmount, fnbAmount, manualCharge, discountType, discountValue]);
 
   useEffect(() => {
     if (isSplit) {
@@ -132,8 +110,8 @@ export default function StopBillingModal() {
           manual_charge_reason: manualReason,
           discount_type: discountType,
           discount_value: Number(discountValue || 0),
-          tax_rate: taxRate,
-          tax_inclusive: taxInclusive ? 1 : 0,
+          tax_rate: 0,
+          tax_inclusive: 0,
           items,
           payments,
           staff_id: currentUser?.id,
@@ -403,7 +381,7 @@ export default function StopBillingModal() {
             />
           </div>
 
-          {/* Total & Tax breakdown */}
+          {/* Total Payable breakdown (Pure charges - discounts, Zero GST/Tax) */}
           <div className="p-4 rounded-xl bg-gradient-to-r from-dark-900 to-dark-800 border border-slate-700/80 space-y-2">
             <div className="flex justify-between text-xs text-slate-400">
               <span>Gross Amount</span>
@@ -415,16 +393,6 @@ export default function StopBillingModal() {
                 <span className="font-mono">-{formatINR(calculations.discount)}</span>
               </div>
             )}
-            <div className="flex justify-between text-xs text-slate-400">
-              <span>Subtotal</span>
-              <span className="font-mono text-white">{formatINR(calculations.subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-xs text-slate-400">
-              <span>GST ({taxRate}% - {taxInclusive ? 'Inclusive' : 'Exclusive'})</span>
-              <span className="font-mono text-slate-300">
-                CGST 9%: {formatINR(calculations.cgst)} | SGST 9%: {formatINR(calculations.sgst)}
-              </span>
-            </div>
             <div className="pt-2 border-t border-slate-700/60 flex justify-between items-center">
               <div>
                 <span className="text-xs uppercase tracking-wider text-slate-400 block">Total Payable</span>

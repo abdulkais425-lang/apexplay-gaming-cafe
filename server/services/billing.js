@@ -99,7 +99,7 @@ export function calculateInvoiceTotals({
   manualCharge = 0,
   discountType = 'fixed',
   discountValue = 0,
-  taxRate = 18.0,
+  taxRate = 0, // No GST or tax calculations per requirements
   taxInclusive = false
 }) {
   const grossBeforeDiscount = gamingAmount + accessoriesAmount + fnbAmount + manualCharge;
@@ -117,21 +117,23 @@ export function calculateInvoiceTotals({
   let cgstAmount = 0;
   let sgstAmount = 0;
   let igstAmount = 0;
-  let totalAmount = 0;
+  let totalAmount = subtotal;
 
-  if (taxInclusive) {
-    // Subtotal already includes tax: Base = Subtotal / (1 + rate/100)
-    const baseAmount = subtotal / (1 + taxRate / 100);
-    const totalTax = subtotal - baseAmount;
-    cgstAmount = Math.round((totalTax / 2) * 100) / 100;
-    sgstAmount = Math.round((totalTax / 2) * 100) / 100;
-    totalAmount = Math.round(subtotal * 100) / 100;
-  } else {
-    // Tax exclusive: Tax added on top of subtotal
-    const totalTax = (subtotal * (taxRate / 100));
-    cgstAmount = Math.round((totalTax / 2) * 100) / 100;
-    sgstAmount = Math.round((totalTax / 2) * 100) / 100;
-    totalAmount = Math.round((subtotal + totalTax) * 100) / 100;
+  if (taxRate > 0) {
+    if (taxInclusive) {
+      // Subtotal already includes tax: Base = Subtotal / (1 + rate/100)
+      const baseAmount = subtotal / (1 + taxRate / 100);
+      const totalTax = subtotal - baseAmount;
+      cgstAmount = Math.round((totalTax / 2) * 100) / 100;
+      sgstAmount = Math.round((totalTax / 2) * 100) / 100;
+      totalAmount = Math.round(subtotal * 100) / 100;
+    } else {
+      // Tax exclusive: Tax added on top of subtotal
+      const totalTax = (subtotal * (taxRate / 100));
+      cgstAmount = Math.round((totalTax / 2) * 100) / 100;
+      sgstAmount = Math.round((totalTax / 2) * 100) / 100;
+      totalAmount = Math.round((subtotal + totalTax) * 100) / 100;
+    }
   }
 
   return {

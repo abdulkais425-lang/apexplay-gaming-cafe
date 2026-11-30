@@ -20,8 +20,8 @@ export default function ThermalReceiptModal() {
   };
 
   const handleWhatsAppShare = () => {
-    const text = `*${business.name || 'ApexPlay Gaming Café'}* - Tax Invoice\n` +
-      `Invoice: #${invoice.invoice_number}\n` +
+    const text = `*${business.name || 'Gaming Café'}* - Receipt\n` +
+      `Receipt: #${invoice.invoice_number}\n` +
       `Date: ${formatDateTime(invoice.created_at)}\n` +
       `Customer: ${invoice.customer_name}\n` +
       `Station: ${invoice.station_name} (${Math.round((invoice.duration_seconds || 0) / 60)} mins)\n` +
@@ -82,13 +82,12 @@ export default function ThermalReceiptModal() {
             <div className="text-center pb-3 border-b border-dashed border-gray-400">
               {isDuplicate && (
                 <div className="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-bold uppercase tracking-widest border border-black">
-                  ** DUPLICATE COPY **
+                  *** DUPLICATE RECEIPT ***
                 </div>
               )}
-              <h2 className="text-base font-black uppercase tracking-wider">{business.name || 'APEXPLAY GAMING LOUNGE'}</h2>
-              <p className="text-[10px] text-gray-700 mt-1">{business.address || 'Indiranagar, Bengaluru - 560038'}</p>
+              <h2 className="text-base font-black uppercase tracking-wider">{business.name || 'GAMING CAFÉ'}</h2>
+              <p className="text-[10px] text-gray-700 mt-1">{business.address || 'Gaming Café Lounge'}</p>
               <p className="text-[10px] text-gray-700">Phone: {business.contact_phone || '+91 98765 43210'}</p>
-              <p className="text-[10px] font-bold text-gray-800">GSTIN: {business.gstin || '29AABCU9603R1ZX'}</p>
             </div>
 
             {/* Invoice meta */}
@@ -140,7 +139,7 @@ export default function ThermalReceiptModal() {
               ))}
             </div>
 
-            {/* Totals */}
+            {/* Totals - Zero GST / Pure Charges */}
             <div className="py-2.5 border-b border-dashed border-gray-400 space-y-1 text-[11px]">
               <div className="flex justify-between">
                 <span>SUBTOTAL:</span>
@@ -152,18 +151,6 @@ export default function ThermalReceiptModal() {
                   <span>-{formatINR(invoice.discount_amount)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span>NET TAXABLE:</span>
-                <span>{formatINR(invoice.subtotal)}</span>
-              </div>
-              <div className="flex justify-between text-gray-700">
-                <span>CGST (9%):</span>
-                <span>{formatINR(invoice.cgst_amount)}</span>
-              </div>
-              <div className="flex justify-between text-gray-700">
-                <span>SGST (9%):</span>
-                <span>{formatINR(invoice.sgst_amount)}</span>
-              </div>
               <div className="flex justify-between text-sm font-black pt-1 border-t border-black">
                 <span>TOTAL PAYABLE:</span>
                 <span>{formatINR(invoice.total_amount)}</span>

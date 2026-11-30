@@ -160,6 +160,8 @@ export function AppProvider({ children }) {
               fetch('/api/subscription').then(r => r.json()).then(res => {
                 if (res.success) setSubscription(res.data);
               });
+            } else if (msg.type === 'BUSINESS_NAME_UPDATED') {
+              setSettings(prev => ({ ...prev, name: msg.data.name }));
             }
           } catch (e) {
             // ignore non-json
@@ -346,6 +348,110 @@ export function AppProvider({ children }) {
     }
   };
 
+  const updateBusinessName = async (newName) => {
+    try {
+      const res = await fetch('/api/business/name', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName })
+      }).then(r => r.json());
+      if (res.success) {
+        setSettings(prev => ({ ...prev, name: res.name }));
+        addToast(`Business name updated to "${res.name}"`, 'success');
+        refreshAll();
+        return true;
+      } else {
+        addToast(res.error || 'Failed to update business name', 'error');
+        return false;
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+      return false;
+    }
+  };
+
+  const createStation = async (stationData) => {
+    try {
+      const res = await fetch('/api/stations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(stationData)
+      }).then(r => r.json());
+      if (res.success) {
+        addToast(`Station "${stationData.name}" created successfully!`, 'success');
+        refreshAll();
+        return true;
+      } else {
+        addToast(res.error || 'Failed to create station', 'error');
+        return false;
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+      return false;
+    }
+  };
+
+  const updateStation = async (id, stationData) => {
+    try {
+      const res = await fetch(`/api/stations/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(stationData)
+      }).then(r => r.json());
+      if (res.success) {
+        addToast('Station updated successfully!', 'success');
+        refreshAll();
+        return true;
+      } else {
+        addToast(res.error || 'Failed to update station', 'error');
+        return false;
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+      return false;
+    }
+  };
+
+  const deleteStation = async (id) => {
+    try {
+      const res = await fetch(`/api/stations/${id}`, {
+        method: 'DELETE'
+      }).then(r => r.json());
+      if (res.success) {
+        addToast(res.message || 'Station deleted successfully.', 'success');
+        refreshAll();
+        return true;
+      } else {
+        addToast(res.error || 'Failed to delete station', 'error');
+        return false;
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+      return false;
+    }
+  };
+
+  const createCategory = async (catData) => {
+    try {
+      const res = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(catData)
+      }).then(r => r.json());
+      if (res.success) {
+        addToast(`Category "${catData.name}" created!`, 'success');
+        refreshAll();
+        return true;
+      } else {
+        addToast(res.error || 'Failed to create category', 'error');
+        return false;
+      }
+    } catch (err) {
+      addToast(err.message, 'error');
+      return false;
+    }
+  };
+
   const closeModals = () => {
     setModalState({
       startSessionStation: null,
@@ -395,6 +501,11 @@ export function AppProvider({ children }) {
       openSubscriptionInvoice,
       handleStartTrial,
       handleResetTrial,
+      updateBusinessName,
+      createStation,
+      updateStation,
+      deleteStation,
+      createCategory,
       closeModals,
       theme,
       toggleTheme,

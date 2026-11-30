@@ -2,27 +2,18 @@ import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
-import TrialBanner from './components/TrialBanner';
-import { LayoutDashboard, Gamepad2, Clock, Receipt, Menu } from 'lucide-react';
+import { LayoutDashboard, Banknote, Users, Receipt, Menu } from 'lucide-react';
 
 // Views
 import DashboardView from './views/DashboardView';
-import StationsView from './views/StationsView';
-import LiveSessionsView from './views/LiveSessionsView';
 import BillingPosView from './views/BillingPosView';
 import CustomersView from './views/CustomersView';
-import MembershipsView from './views/MembershipsView';
 import BookingsView from './views/BookingsView';
 import InventoryView from './views/InventoryView';
 import TournamentsView from './views/TournamentsView';
 import StaffView from './views/StaffView';
-import ExpensesView from './views/ExpensesView';
-import IncomeView from './views/IncomeView';
+import FinanceView from './views/FinanceView';
 import ReportsView from './views/ReportsView';
-import CashRegisterView from './views/CashRegisterView';
-import ActivityLogsView from './views/ActivityLogsView';
-import SettingsView from './views/SettingsView';
-import SubscriptionView from './views/SubscriptionView';
 import CustomerLiveView from './views/CustomerLiveView';
 import LoginView from './views/LoginView';
 
@@ -32,11 +23,8 @@ import StopBillingModal from './components/modals/StopBillingModal';
 import AddFnbModal from './components/modals/AddFnbModal';
 import TransferStationModal from './components/modals/TransferStationModal';
 import ThermalReceiptModal from './components/modals/ThermalReceiptModal';
-import StaffPinModal from './components/modals/StaffPinModal';
 import ShiftCloseModal from './components/modals/ShiftCloseModal';
 import CustomerQrModal from './components/modals/CustomerQrModal';
-import SubscriptionModal from './components/modals/SubscriptionModal';
-import SubscriptionInvoiceModal from './components/modals/SubscriptionInvoiceModal';
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -60,23 +48,15 @@ function MainApp() {
   const renderActiveView = () => {
     switch (activeTab) {
       case 'dashboard': return <DashboardView onNavigatePos={() => setActiveTab('pos')} />;
-      case 'stations': return <StationsView />;
-      case 'sessions': return <LiveSessionsView />;
-      case 'pos': return <BillingPosView />;
       case 'customers': return <CustomersView />;
-      case 'memberships': return <MembershipsView />;
-      case 'bookings': return <BookingsView />;
       case 'inventory': return <InventoryView />;
+      case 'bookings': return <BookingsView />;
       case 'tournaments': return <TournamentsView />;
       case 'staff': return <StaffView />;
-      case 'expenses': return <ExpensesView />;
-      case 'income': return <IncomeView />;
+      case 'finance': return <FinanceView />;
       case 'reports': return <ReportsView />;
-      case 'cashier': return <CashRegisterView />;
-      case 'subscription': return <SubscriptionView />;
-      case 'logs': return <ActivityLogsView />;
-      case 'settings': return <SettingsView />;
-      default: return <DashboardView />;
+      case 'pos': return <BillingPosView />;
+      default: return <DashboardView onNavigatePos={() => setActiveTab('pos')} />;
     }
   };
 
@@ -111,11 +91,8 @@ function MainApp() {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Trial Banner (Matching GameBiller reference) */}
-        <TrialBanner onNavigateSubscription={() => setActiveTab('subscription')} />
-
         {/* Top Header */}
-        <Header />
+        <Header activeTab={activeTab} />
 
         {/* View Content (with bottom padding on mobile for the bottom nav bar) */}
         <main className="flex-1 overflow-y-auto pb-20 lg:pb-0 dark:bg-dark-900 bg-slate-50 transition-colors duration-200">
@@ -123,7 +100,7 @@ function MainApp() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar (Gold Standard for GameBiller / Mobile POS) */}
+      {/* Mobile Bottom Navigation Bar (Operations, Finance, Customers, POS, More) */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 dark:bg-dark-950/95 bg-white/95 backdrop-blur-lg border-t dark:border-slate-800 border-slate-200 px-2 py-1.5 flex items-center justify-around select-none shadow-xl">
         <button
           onClick={() => setActiveTab('dashboard')}
@@ -134,34 +111,31 @@ function MainApp() {
           }`}
         >
           <LayoutDashboard className="w-5 h-5" />
-          <span className="text-[10px]">Dashboard</span>
+          <span className="text-[10px]">Operations</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('stations')}
+          onClick={() => setActiveTab('finance')}
           className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition relative ${
-            activeTab === 'stations'
+            activeTab === 'finance'
               ? 'dark:text-cyan-400 text-cyan-600 font-bold'
               : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Gamepad2 className="w-5 h-5" />
-          <span className="text-[10px]">Stations</span>
-          {stations?.length > 0 && (
-            <span className="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-cyan-500" />
-          )}
+          <Banknote className="w-5 h-5" />
+          <span className="text-[10px]">Finance</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('sessions')}
+          onClick={() => setActiveTab('customers')}
           className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition relative ${
-            activeTab === 'sessions'
+            activeTab === 'customers'
               ? 'dark:text-cyan-400 text-cyan-600 font-bold'
               : 'dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Clock className="w-5 h-5" />
-          <span className="text-[10px]">Live Play</span>
+          <Users className="w-5 h-5" />
+          <span className="text-[10px]">Customers</span>
         </button>
 
         <button
@@ -181,7 +155,7 @@ function MainApp() {
           className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl dark:text-slate-400 text-slate-500 hover:text-cyan-500 transition"
         >
           <Menu className="w-5 h-5" />
-          <span className="text-[10px]">All Menus</span>
+          <span className="text-[10px]">More</span>
         </button>
       </div>
 
@@ -191,11 +165,8 @@ function MainApp() {
       <AddFnbModal />
       <TransferStationModal />
       <ThermalReceiptModal />
-      <StaffPinModal />
       <ShiftCloseModal />
       <CustomerQrModal />
-      <SubscriptionModal />
-      <SubscriptionInvoiceModal />
 
       {/* Global Toast Notifications Container */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none">

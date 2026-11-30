@@ -20,7 +20,13 @@ import {
   ChevronDown,
   ChevronUp,
   Search,
-  UserCheck
+  UserCheck,
+  Plus,
+  FolderPlus,
+  Edit,
+  Trash2,
+  Wrench,
+  X
 } from 'lucide-react';
 
 export default function DashboardView({ onNavigatePos }) {
@@ -36,7 +42,11 @@ export default function DashboardView({ onNavigatePos }) {
     openAddFnbModal,
     openQrModal,
     setModalState,
-    addToast
+    addToast,
+    createStation,
+    updateStation,
+    deleteStation,
+    createCategory
   } = useApp();
 
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -45,6 +55,121 @@ export default function DashboardView({ onNavigatePos }) {
   const [customersList, setCustomersList] = useState([]);
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
   const [stationPlayerCounts, setStationPlayerCounts] = useState({});
+
+  // Station and Category Creation States
+  const [showAddStation, setShowAddStation] = useState(false);
+  const [editingStation, setEditingStation] = useState(null);
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [stationSaving, setStationSaving] = useState(false);
+  const [categorySaving, setCategorySaving] = useState(false);
+
+  const [stationForm, setStationForm] = useState({
+    name: '',
+    category_id: '',
+    description: '',
+    hourly_rate: 120,
+    pricing_method: 'hourly',
+    max_players: 4,
+    available_accessories: '2 Controllers',
+    status: 'available'
+  });
+
+  const [categoryForm, setCategoryForm] = useState({
+    name: '',
+    hourly_rate: 120,
+    description: ''
+  });
+
+  const handleOpenAddStation = () => {
+    setEditingStation(null);
+    setStationForm({
+      name: '',
+      category_id: categories[0]?.id || '',
+      description: '',
+      hourly_rate: 120,
+      pricing_method: 'hourly',
+      max_players: 4,
+      available_accessories: '2 Controllers',
+      status: 'available'
+    });
+    setShowAddStation(true);
+  };
+
+  const handleOpenEditStation = (st) => {
+    setEditingStation(st);
+    setStationForm({
+      name: st.name || '',
+      category_id: st.category_id || '',
+      description: st.description || '',
+      hourly_rate: st.hourly_rate || 120,
+      pricing_method: st.pricing_method || 'hourly',
+      max_players: st.max_players || 4,
+      available_accessories: st.available_accessories || '',
+      status: st.status || 'available'
+    });
+    setShowAddStation(true);
+  };
+
+  const handleSaveStation = async (e) => {
+    e.preventDefault();
+    if (!stationForm.name.trim()) {
+      addToast('Please enter station name.', 'error');
+      return;
+    }
+    setStationSaving(true);
+    try {
+      if (editingStation) {
+        const ok = await updateStation(editingStation.id, stationForm);
+        if (ok) setShowAddStation(false);
+      } else {
+        const ok = await createStation(stationForm);
+        if (ok) setShowAddStation(false);
+      }
+    } finally {
+      setStationSaving(false);
+    }
+  };
+
+  const handleDeleteStation = async (stationId, stationName, status) => {
+    if (status === 'playing' || status === 'paused') {
+      addToast('Cannot delete an active station with an ongoing session.', 'error');
+      return;
+    }
+    if (window.confirm(`Are you sure you want to delete station "${stationName}"?`)) {
+      await deleteStation(stationId);
+    }
+  };
+
+  const handleToggleMaintenance = async (station) => {
+    if (station.status === 'playing' || station.status === 'paused') {
+      addToast('Cannot put an active session station into maintenance.', 'error');
+      return;
+    }
+    const newStatus = station.status === 'maintenance' ? 'available' : 'maintenance';
+    await updateStation(station.id, { status: newStatus });
+  };
+
+  const handleSaveCategory = async (e) => {
+    e.preventDefault();
+    if (!categoryForm.name.trim()) {
+      addToast('Please enter category name.', 'error');
+      return;
+    }
+    setCategorySaving(true);
+    try {
+      const ok = await createCategory({
+        name: categoryForm.name.trim(),
+        hourly_rate: Number(categoryForm.hourly_rate) || 120,
+        description: categoryForm.description
+      });
+      if (ok) {
+        setCategoryForm({ name: '', hourly_rate: 120, description: '' });
+        setShowAddCategory(false);
+      }
+    } finally {
+      setCategorySaving(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/customers')
@@ -258,9 +383,9 @@ export default function DashboardView({ onNavigatePos }) {
         </button>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none w-full sm:w-auto">
+      {/* Category Filter Pills & Operations Action Buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1">
           <button
             onClick={() => setSelectedCategory('all')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
@@ -293,12 +418,33 @@ export default function DashboardView({ onNavigatePos }) {
           })}
         </div>
 
-        {/* Status Legend */}
-        <div className="hidden lg:flex items-center gap-3 text-[11px] dark:text-slate-400 text-slate-500 shrink-0">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-400" /> Available</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Playing</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" /> Paused</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-400" /> Billing Required</span>
+        {/* Action Buttons: Add Station & Add Category */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={handleOpenAddStation}
+            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Station</span>
+          </button>
+          <button
+            onClick={() => setShowAddCategory(true)}
+            className="px-3 py-1.5 rounded-xl dark:bg-dark-850 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-200 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+          >
+            <FolderPlus className="w-3.5 h-3.5 text-cyan-500" />
+            <span>+ Category</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Status Legend (Requirement 4: Green: Available, Red: Occupied, Orange: Reserved, Yellow: Paused, Grey: Maintenance) */}
+      <div className="flex items-center justify-between text-[11px] dark:text-slate-400 text-slate-500 px-1 overflow-x-auto">
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Green: Available</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" /> Red: Occupied</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-orange-500" /> Orange: Reserved</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-400" /> Yellow: Paused</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-slate-400" /> Grey: Maintenance</span>
         </div>
       </div>
 
@@ -314,12 +460,25 @@ export default function DashboardView({ onNavigatePos }) {
 
           const playersCount = stationPlayerCounts[station.id] || station.session_player_count || 1;
 
-          // Status dot color
-          let statusBulletColor = 'text-slate-400';
-          if (isPlaying) statusBulletColor = 'text-emerald-500';
-          else if (isPaused) statusBulletColor = 'text-amber-400';
-          else if (isBilling) statusBulletColor = 'text-cyan-400';
-          else if (isReserved) statusBulletColor = 'text-amber-500';
+          // Status dot color per Requirement 4
+          let statusBulletColor = 'text-emerald-500'; // Green: Available
+          let statusBadgeText = 'Available';
+          if (isPlaying) {
+            statusBulletColor = 'text-rose-500'; // Red: Occupied / Playing
+            statusBadgeText = 'Occupied';
+          } else if (isPaused) {
+            statusBulletColor = 'text-yellow-400'; // Yellow: Paused
+            statusBadgeText = 'Paused';
+          } else if (isReserved) {
+            statusBulletColor = 'text-orange-500'; // Orange: Reserved
+            statusBadgeText = 'Reserved';
+          } else if (isBilling) {
+            statusBulletColor = 'text-cyan-400';
+            statusBadgeText = 'Billing Due';
+          } else if (station.status === 'maintenance' || station.status === 'disabled') {
+            statusBulletColor = 'text-slate-400'; // Grey: Maintenance / Disabled
+            statusBadgeText = station.status === 'maintenance' ? 'Maintenance' : 'Disabled';
+          }
 
           return (
             <div key={station.id} className="flex flex-col">
@@ -493,6 +652,12 @@ export default function DashboardView({ onNavigatePos }) {
                           {station.customer_name || 'Walk-in Guest'}
                         </span>
                       </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Status:</span>
+                        <span className={`font-semibold capitalize ${statusBulletColor}`}>
+                          {statusBadgeText}
+                        </span>
+                      </div>
 
                       {/* Quick action buttons in details */}
                       <div className="grid grid-cols-3 gap-1.5 pt-1 text-[11px]">
@@ -521,6 +686,41 @@ export default function DashboardView({ onNavigatePos }) {
                           <span>QR</span>
                         </button>
                       </div>
+
+                      {/* Station Management Actions: Edit, Maintenance, Delete */}
+                      <div className="flex items-center justify-between pt-2 border-t dark:border-slate-800 border-slate-100 text-[11px]">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleOpenEditStation(station)}
+                            className="px-2 py-1 rounded-md border dark:border-slate-700 border-slate-200 dark:bg-dark-900 bg-white hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1"
+                            title="Edit station details"
+                          >
+                            <Edit className="w-3 h-3 text-blue-500" />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleToggleMaintenance(station)}
+                            disabled={isPlaying || isPaused}
+                            className={`px-2 py-1 rounded-md border dark:border-slate-700 border-slate-200 dark:bg-dark-900 bg-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition ${
+                              station.status === 'maintenance' ? 'text-amber-500 font-bold' : 'text-slate-600 dark:text-slate-400'
+                            }`}
+                            title="Toggle maintenance mode"
+                          >
+                            <Wrench className="w-3 h-3 text-amber-500" />
+                            <span>{station.status === 'maintenance' ? 'Exit Maint' : 'Maintenance'}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          onClick={() => handleDeleteStation(station.id, station.name, station.status)}
+                          disabled={isPlaying || isPaused}
+                          className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                          title={isPlaying || isPaused ? 'Cannot delete occupied station' : 'Delete station'}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -537,6 +737,248 @@ export default function DashboardView({ onNavigatePos }) {
           );
         })}
       </div>
+
+      {/* Add / Edit Station Modal */}
+      {showAddStation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div className="flex items-center justify-between px-6 py-4 border-b dark:border-slate-800 border-slate-200">
+              <h3 className="text-base font-bold dark:text-white text-slate-900 flex items-center gap-2">
+                <Gamepad2 className="w-5 h-5 text-blue-500" />
+                <span>{editingStation ? 'Edit Station' : 'Add New Gaming Station'}</span>
+              </h3>
+              <button
+                onClick={() => setShowAddStation(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveStation} className="p-6 overflow-y-auto space-y-4">
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Station Name * (e.g. PS5 Station 03, Pool Table 02, Gaming PC 01)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={stationForm.name}
+                  onChange={e => setStationForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g. Pool Table 02"
+                  className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                    Resource Category *
+                  </label>
+                  <select
+                    value={stationForm.category_id}
+                    onChange={e => setStationForm(prev => ({ ...prev, category_id: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {categories.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                    Hourly Rate (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    required
+                    value={stationForm.hourly_rate}
+                    onChange={e => setStationForm(prev => ({ ...prev, hourly_rate: parseFloat(e.target.value) || 0 }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                    Pricing Method
+                  </label>
+                  <select
+                    value={stationForm.pricing_method}
+                    onChange={e => setStationForm(prev => ({ ...prev, pricing_method: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="hourly">Hourly Rate</option>
+                    <option value="per_minute">Per Minute</option>
+                    <option value="per_15min">Per 15 Minutes</option>
+                    <option value="per_30min">Per 30 Minutes</option>
+                    <option value="fixed">Fixed Price Session</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                    Max Players
+                  </label>
+                  <select
+                    value={stationForm.max_players}
+                    onChange={e => setStationForm(prev => ({ ...prev, max_players: parseInt(e.target.value) || 1 }))}
+                    className="w-full px-3 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value={1}>1 Player</option>
+                    <option value={2}>2 Players</option>
+                    <option value={4}>4 Players</option>
+                    <option value={8}>8 Players</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Available Accessories
+                </label>
+                <input
+                  type="text"
+                  value={stationForm.available_accessories}
+                  onChange={e => setStationForm(prev => ({ ...prev, available_accessories: e.target.value }))}
+                  placeholder="e.g. 2 DualSense Controllers, 1 VR Headset, 2 Pool Cues"
+                  className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Description / Location / Notes (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={stationForm.description}
+                  onChange={e => setStationForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="e.g. 4K 120Hz OLED Screen, Tournament standard cloth"
+                  className="w-full px-3.5 py-2 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Initial Status
+                </label>
+                <select
+                  value={stationForm.status}
+                  onChange={e => setStationForm(prev => ({ ...prev, status: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="available">Available (Green)</option>
+                  <option value="maintenance">Maintenance (Grey)</option>
+                  <option value="disabled">Disabled</option>
+                </select>
+              </div>
+
+              <div className="pt-3 border-t dark:border-slate-800 border-slate-200 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAddStation(false)}
+                  className="px-4 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:text-slate-300 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={stationSaving}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition disabled:opacity-50"
+                >
+                  {stationSaving ? 'Saving...' : editingStation ? 'Save Changes' : 'Create Station'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Category Modal */}
+      {showAddCategory && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="dark:bg-dark-850 bg-white border dark:border-slate-800 border-slate-200 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-6 py-4 border-b dark:border-slate-800 border-slate-200">
+              <h3 className="text-base font-bold dark:text-white text-slate-900 flex items-center gap-2">
+                <FolderPlus className="w-5 h-5 text-cyan-500" />
+                <span>Create New Category</span>
+              </h3>
+              <button
+                onClick={() => setShowAddCategory(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCategory} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Category Name * (e.g. Pool Table, Gaming PC, VR, Racing, Snooker)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={categoryForm.name}
+                  onChange={e => setCategoryForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g. Snooker Table"
+                  className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Default Hourly Rate (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={categoryForm.hourly_rate}
+                  onChange={e => setCategoryForm(prev => ({ ...prev, hourly_rate: parseFloat(e.target.value) || 0 }))}
+                  placeholder="120"
+                  className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1">
+                  Description (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={categoryForm.description}
+                  onChange={e => setCategoryForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="e.g. French Billiards & English Snooker Tables"
+                  className="w-full px-3.5 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:bg-dark-900 bg-slate-50 dark:text-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div className="pt-3 border-t dark:border-slate-800 border-slate-200 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAddCategory(false)}
+                  className="px-4 py-2.5 rounded-xl border dark:border-slate-700 border-slate-300 dark:text-slate-300 text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={categorySaving}
+                  className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md transition disabled:opacity-50"
+                >
+                  {categorySaving ? 'Creating...' : 'Create Category'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

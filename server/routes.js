@@ -230,6 +230,22 @@ router.put('/stations/:id', async (req, res) => {
   }
 });
 
+router.delete('/stations/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const station = await queryOne(`SELECT * FROM stations WHERE id = ?`, [id]);
+    if (!station) return res.status(404).json({ success: false, error: 'Station not found.' });
+    if (station.status === 'playing' || station.status === 'paused' || station.status === 'billing_required') {
+      return res.status(400).json({ success: false, error: 'Cannot delete a station with an active or pending billing session.' });
+    }
+    await run(`UPDATE stations SET is_active = 0 WHERE id = ?`, [id]);
+    notifyClients('STATION_UPDATED', { stationId: id });
+    res.json({ success: true, message: `Station ${station.name} deleted successfully.` });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 router.get('/categories', async (req, res) => {
   try {
     const cats = await query(`SELECT * FROM station_categories ORDER BY name`);
@@ -242,13 +258,64 @@ router.get('/categories', async (req, res) => {
 router.post('/categories', async (req, res) => {
   try {
     const { name, default_hourly_rate, color, icon } = req.body;
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, error: 'Category name is required.' });
+    }
     const id = 'cat_' + Date.now().toString(36);
     await run(
       `INSERT INTO station_categories (id, business_id, name, default_hourly_rate, color, icon)
        VALUES (?, 'biz_apex_main', ?, ?, ?, ?)`,
-      [id, name, Number(default_hourly_rate) || 100, color || '#38bdf8', icon || 'Gamepad2']
+      [id, name.trim(), Number(default_hourly_rate) || 100, color || '#38bdf8', icon || 'Gamepad2']
     );
-    res.json({ success: true, data: { id, name } });
+    res.json({ success: true, data: { id, name: name.trim() } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.put('/categories/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, default_hourly_rate, color, icon } = req.body;
+    await run(
+      `UPDATE station_categories 
+       SET name = COALESCE(?, name),
+           default_hourly_rate = COALESCE(?, default_hourly_rate),
+           color = COALESCE(?, color),
+           icon = COALESCE(?, icon)
+       WHERE id = ?`,
+      [name, default_hourly_rate !== undefined ? Number(default_hourly_rate) : null, color, icon, id]
+    );
+    res.json({ success: true, message: 'Category updated successfully.' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/categories/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const countRes = await queryOne(`SELECT COUNT(*) as count FROM stations WHERE category_id = ? AND is_active = 1`, [id]);
+    if (countRes && countRes.count > 0) {
+      return res.status(400).json({ success: false, error: `Cannot delete category: ${countRes.count} active stations belong to this category.` });
+    }
+    await run(`DELETE FROM station_categories WHERE id = ?`, [id]);
+    res.json({ success: true, message: 'Category deleted successfully.' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.put('/business/name', async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, error: 'Business name cannot be empty.' });
+    }
+    const cleanName = name.trim();
+    await run(`UPDATE businesses SET name = ? WHERE id = 'biz_apex_main'`, [cleanName]);
+    notifyClients('BUSINESS_NAME_UPDATED', { name: cleanName });
+    res.json({ success: true, name: cleanName, message: 'Business name updated successfully.' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -642,7 +709,7 @@ router.post('/invoices/generate', async (req, res) => {
       manual_charge_reason = '',
       discount_type = 'fixed',
       discount_value = 0,
-      tax_rate = 18.0,
+      tax_rate = 0,
       tax_inclusive = 0,
       items = [],
       payments: incomingPayments = [],
@@ -1738,6 +1805,209 @@ router.post('/income', async (req, res) => {
       [id, category || 'Other Income', title, Number(amount), payment_method, date || new Date().toISOString().split('T')[0], notes || '', staff_id || 'system']
     );
     res.json({ success: true, data: { id, title, amount } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// -------------------------------------------------------------
+// UNIFIED FINANCE ENGINE (Overview, Cash Drawer & Ledger)
+// -------------------------------------------------------------
+router.get('/finance/overview', async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const invoiceSummary = await queryOne(
+      `SELECT 
+        COUNT(id) as total_invoices,
+        COALESCE(SUM(gaming_amount), 0) as gaming_revenue,
+        COALESCE(SUM(fnb_amount), 0) as fnb_revenue,
+        COALESCE(SUM(accessories_amount), 0) as accessories_revenue,
+        COALESCE(SUM(discount_amount), 0) as total_discounts,
+        COALESCE(SUM(total_amount), 0) as total_revenue,
+        COALESCE(SUM(paid_amount), 0) as total_collected,
+        COALESCE(SUM(balance_amount), 0) as pending_payments
+       FROM invoices 
+       WHERE date(created_at) = ? AND payment_status != 'cancelled'`,
+      [today]
+    );
+
+    const expenseSummary = await queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as total_expenses FROM expenses WHERE date = ?`,
+      [today]
+    );
+
+    const incomeSummary = await queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as total_additional_income FROM additional_income WHERE date = ?`,
+      [today]
+    );
+
+    // Payment method breakdown for today
+    const paymentMethods = await query(
+      `SELECT p.payment_method, COALESCE(SUM(p.amount), 0) as total
+       FROM payments p
+       JOIN invoices i ON p.invoice_id = i.id
+       WHERE date(p.created_at) = ? AND i.payment_status != 'cancelled'
+       GROUP BY p.payment_method`,
+      [today]
+    );
+
+    const methodMap = { cash: 0, upi: 0, card: 0, other: 0 };
+    paymentMethods.forEach(pm => {
+      const m = (pm.payment_method || '').toLowerCase();
+      if (m.includes('cash')) methodMap.cash += Number(pm.total);
+      else if (m.includes('upi')) methodMap.upi += Number(pm.total);
+      else if (m.includes('card') || m.includes('debit') || m.includes('credit')) methodMap.card += Number(pm.total);
+      else methodMap.other += Number(pm.total);
+    });
+
+    const totalRev = Number(invoiceSummary?.total_revenue || 0) + Number(incomeSummary?.total_additional_income || 0);
+    const totalExp = Number(expenseSummary?.total_expenses || 0);
+    const operatingProfit = Math.round((totalRev - totalExp) * 100) / 100;
+
+    res.json({
+      success: true,
+      data: {
+        todayTotalRevenue: totalRev,
+        todayGamingRevenue: Number(invoiceSummary?.gaming_revenue || 0),
+        todayProductSales: Number(invoiceSummary?.fnb_revenue || 0),
+        todayOtherIncome: Number(incomeSummary?.total_additional_income || 0),
+        todayExpenses: totalExp,
+        todayPendingPayments: Number(invoiceSummary?.pending_payments || 0),
+        todayDiscounts: Number(invoiceSummary?.total_discounts || 0),
+        operatingProfit,
+        paymentMethods: methodMap
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.get('/finance/cash-drawer', async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Check active shift or default opening cash
+    const activeShift = await queryOne(`SELECT * FROM shifts WHERE end_time IS NULL ORDER BY start_time DESC LIMIT 1`);
+    const openingCash = activeShift ? Number(activeShift.opening_cash) : 2000;
+
+    // Cash received from customer payments
+    const cashInvoices = await queryOne(
+      `SELECT COALESCE(SUM(p.amount), 0) as cash_received
+       FROM payments p
+       JOIN invoices i ON p.invoice_id = i.id
+       WHERE date(p.created_at) = ? AND p.payment_method = 'cash' AND i.payment_status != 'cancelled'`,
+      [today]
+    );
+    const cashReceived = Number(cashInvoices?.cash_received || 0);
+
+    // Cash expenses
+    const cashExpenses = await queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as cash_spent FROM expenses WHERE date = ? AND payment_method = 'cash'`,
+      [today]
+    );
+    const cashSpent = Number(cashExpenses?.cash_spent || 0);
+
+    // Cash refunds
+    const cashRefunds = await queryOne(
+      `SELECT COALESCE(SUM(refund_amount), 0) as cash_refunded FROM invoices WHERE date(refunded_at) = ?`,
+      [today]
+    );
+    const refunds = Number(cashRefunds?.cash_refunded || 0);
+
+    // Expected closing cash
+    const expectedClosingCash = Math.round((openingCash + cashReceived - cashSpent - refunds) * 100) / 100;
+
+    // Latest reconciliation
+    const recon = await queryOne(
+      `SELECT * FROM cash_drawer_reconciliations WHERE date = ? ORDER BY created_at DESC LIMIT 1`,
+      [today]
+    );
+
+    res.json({
+      success: true,
+      data: {
+        date: today,
+        openingCash,
+        cashReceived,
+        cashExpenses: cashSpent,
+        cashRefunds: refunds,
+        expectedClosingCash,
+        actualCounted: recon ? Number(recon.actual_amount) : null,
+        difference: recon ? Number(recon.difference) : 0,
+        reconciledAt: recon ? recon.created_at : null
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/finance/cash-reconciliation', async (req, res) => {
+  try {
+    const { actual_amount, expected_amount, notes, staff_id, staff_name } = req.body;
+    const today = new Date().toISOString().split('T')[0];
+    const actual = Number(actual_amount) || 0;
+    const expected = Number(expected_amount) || 0;
+    const diff = Math.round((actual - expected) * 100) / 100;
+    const id = 'recon_' + Date.now().toString(36);
+
+    await run(`
+      CREATE TABLE IF NOT EXISTS cash_drawer_reconciliations (
+        id TEXT PRIMARY KEY,
+        business_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        expected_amount REAL NOT NULL,
+        actual_amount REAL NOT NULL,
+        difference REAL NOT NULL,
+        notes TEXT,
+        staff_id TEXT,
+        staff_name TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    await run(
+      `INSERT INTO cash_drawer_reconciliations (id, business_id, date, expected_amount, actual_amount, difference, notes, staff_id, staff_name)
+       VALUES (?, 'biz_apex_main', ?, ?, ?, ?, ?, ?, ?)`,
+      [id, today, expected, actual, diff, notes || '', staff_id || 'system', staff_name || 'Staff']
+    );
+
+    res.json({ success: true, message: 'Cash drawer reconciled successfully.', difference: diff });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.get('/finance/transactions', async (req, res) => {
+  try {
+    const invoices = await query(`
+      SELECT id, invoice_number as title, total_amount as amount, paid_amount, balance_amount,
+             payment_status, 'income' as flow_type, 'gaming_invoice' as category,
+             customer_name as counterparty, created_at, 'invoice' as entity_type
+      FROM invoices
+      WHERE payment_status != 'cancelled'
+      ORDER BY created_at DESC LIMIT 100
+    `);
+
+    const otherIncome = await query(`
+      SELECT id, title, amount, amount as paid_amount, 0 as balance_amount,
+             'paid' as payment_status, 'income' as flow_type, category,
+             payment_method as counterparty, created_at, 'other_income' as entity_type
+      FROM additional_income
+      ORDER BY created_at DESC LIMIT 100
+    `);
+
+    const expenses = await query(`
+      SELECT id, title, amount, amount as paid_amount, 0 as balance_amount,
+             'paid' as payment_status, 'expense' as flow_type, category,
+             payment_method as counterparty, created_at, 'expense' as entity_type
+      FROM expenses
+      ORDER BY created_at DESC LIMIT 100
+    `);
+
+    const all = [...invoices, ...otherIncome, ...expenses].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    res.json({ success: true, data: all });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
